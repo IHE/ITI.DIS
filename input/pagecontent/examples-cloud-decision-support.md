@@ -6,31 +6,31 @@ An EHR prepares the authorized data for one encounter before sending them to a c
 
 ## Approved Policy and Delivery
 
-The de-identification job references the [synthetic Data Request Authorization](Contract-uc4-care-approval.html) and selects the permission that binds its set to the approved policy version.
+The de-identification job references the [synthetic Data Request Authorization](DocumentReference-uc4-care-approval.html) and selects the permission that binds its set to the approved policy version.
 
-The EHR declares `https://governance.example.org/policies/uc4-cloud-decision-support|1.0` and carries the approved [DPV–ODRL Policy Contract](Contract-uc4-cloud-decision-support-policy.html). The payload-set metadata's `policyContent` references `#approved-policy`, a contained Binary with `contentType = application/fhir+json`. Decoding `Binary.data` yields the complete Policy Contract, with the issuer's signature in `Contract.signer.signature`.
+The EHR declares `https://governance.example.org/policies/uc4-cloud-decision-support|1.0` and carries the approved [DPV–ODRL Policy DocumentReference](DocumentReference-uc4-cloud-decision-support-policy.html) and its detached [Signature Provenance](Provenance-uc4-cloud-decision-support-policy-signature.html) directly inside `Task.contained`. The payload-set metadata's `policyContent` references `#approved-policy` (a contained `DISPolicy` `DocumentReference`), and `policySignature` references `#approved-policy-signature` (a contained `DISSignatureProvenance` `Provenance` carrying the issuer's detached JWS in `Provenance.signature[0].data`).
 
 The policy selects the patient's structured `pd:Identifier` and `pd:Name` data. The Manager uses the [FHIR R4 DPV Category Mapping](volume-3-execution-plan.html#fhir-r4-dpv-mapping) to compile salted pseudonymization of `Patient.identifier` within the authorized `cloud-cds-2026` linkage scope and removal of `Patient.name`. The selected Encounter and Observations retain references that resolve to the pseudonymized Patient. A real release needs approved rules covering any additional identifying content in its selected resources.
 
 <a name="signature-verification"></a>
 
-## Verify the Policy Contract Signature
+## Verify the Policy Document Signature
 
-This example deployment requires a Policy Contract signature in both delivery modes. It uses an independently provisioned synthetic public key for the approval authority. Its local settings accept the authorization through a trusted repository and establish execution-plan integrity through authenticated retrieval of the assigned revision. It releases clinical output and transformation Provenance to the EHR and keeps the supporting Contracts with the Manager.
+This example deployment requires a detached Policy `DocumentReference` signature (`DIS-SignatureProvenance`) in both delivery modes. It uses an independently provisioned synthetic public key for the approval authority. Its local settings accept the authorization through a trusted repository and establish execution-plan integrity through authenticated retrieval of the assigned revision. It releases clinical output and transformation Provenance to the EHR and keeps the supporting authorization and policy documents with the Manager.
 
 ```json
 {
   "kty": "RSA",
-  "n": "3LecM0jPFVz51yHZGhVa_ngfFkl9F_-Kkp_wIbbDx2opt43kHCihHChW6awuc0fpZ0OOPyQOxWpoRxOwk7m2HRBwQCDTZ2-wi87H9NP0EeBfTZ7OiVYVscN7dVHyAochdgskRX7R0Bl7wXTnY6pOrlTsa3wIoJ9OUXUeTQwsNi5lY_dIR3iQwOVqmz9Kl4GY4NCv0KxI7IF0LlUf3xjBSLFsv_LCD0fY-5bd6FoCZDyNKm51dAIoZFUiP5nYxUu-YLnZVYbUIPXXvgpdjDJ4OU4l8nk8PgzmTgG2AkKPfVh30XJMnZnAR-y6bf8L6T4smxX1LKmlWGzV1Q55rNKkQw",
+  "n": "4v8TNjfqbdbHvr0DhjD5FrvxI6tssT7nQqOQEG5qa6bmR4Nd6e9BJ-F2_uY4zAuRPoFem-L2uWb7SdYE4oSqnUbICDMZYTOJ6rJorv689vd0uPIhY41RbqOcNi8-dH7JicWYulfAqUSeRf7lYIxrwOacxZprELir5lj9WgnK3eDZ5PUmM_2jvHObyjA70_WXqSu8nqJ_tqJi2DaPDnzTph9FkT3GYvRvAGWPpPk4lNyYSbMydF3MqguW5S3Ik9VKgRuBJVgCrO9c5dubt2ubtfagNssaYROiSZksA6Y06b7Ra-U-gjhxDef0QKDhJH7nQoxEOm0pj0dAdhzVhksywQ",
   "e": "AQAB",
   "kid": "dis-example-issuer-rs256"
 }
 ```
 
-1. Decode the policy Binary and confirm the Contract's canonical URL and business version match those approved by the selected permission. The same signed Contract can be obtained from the trusted policy repository.
-2. Read `Contract.signer[0].signature[0]` and Base64-decode its `data` to obtain the detached compact JWS. Confirm that the protected header identifies `RS256` and the provisioned key. Confirm that the signer and its stated party identify the trusted approval authority.
-3. For this example's signing procedure, copy the entire Policy Contract and remove `signer[0].signature[0].data`. The example has one signer and one signature. Preserve the remaining fields, including `meta.versionId` and the ODRL attachment. Serialize as UTF-8 JSON with alphabetically sorted object properties, original array order and no whitespace between tokens. Preserve whitespace inside string values. This procedure applies to the example's JSON values.
-4. Verify the detached JWS over those bytes using the provisioned key, per [RFC 7515 Appendix F](https://www.rfc-editor.org/rfc/rfc7515#appendix-F). The original policy verifies. Changing its Contract version or ODRL attachment makes verification fail. The Manager also checks the grant and policy currency before admission.
+1. Resolve the contained `DocumentReference` referenced by `policyContent` (`#approved-policy`) and confirm its `extension[dis-canonical-version]` matches the canonical URL and business version approved by the selected permission. The same `DocumentReference` (and its detached [Signature Provenance](Provenance-uc4-cloud-decision-support-policy-signature.html)) can be obtained from the trusted policy repository.
+2. Resolve the contained `Provenance` referenced by `policySignature` (`#approved-policy-signature`), verify that `Provenance.target[0].reference` points to `#approved-policy` (or to the exact versioned `/DocumentReference/{id}/_history/{vid}` URL when repository-resolved), read `Provenance.signature[0]` (`targetFormat = application/fhir+json`, `sigFormat = application/jose`), and Base64-decode its `data` to obtain the detached compact JWS. Confirm that the protected header identifies `RS256` and the provisioned `kid`, and confirm that `Provenance.signature[0].who` identifies the trusted approval authority.
+3. For this example's signing procedure, serialize the complete target Policy `DocumentReference` resource as canonical UTF-8 JSON with alphabetically sorted object properties, original array order, and no whitespace between tokens (preserving whitespace inside string values). Because the signature lives in a detached `Provenance` resource rather than inside the signed document, no fields need to be stripped from the target `DocumentReference` prior to serialization.
+4. Verify the detached JWS over those UTF-8 bytes using the provisioned key, per [RFC 7515 Appendix F](https://www.rfc-editor.org/rfc/rfc7515#appendix-F). The original policy verifies. Changing its `meta.versionId`, `dis-canonical-version`, or embedded ODRL attachment makes verification fail. The Manager also checks the grant and policy currency (`context.period`) before admission.
 
 ## Synchronous Exchange
 

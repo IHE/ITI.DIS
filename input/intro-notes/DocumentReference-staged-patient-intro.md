@@ -2,28 +2,28 @@
 
 ### Decoded ODRL De-Identification Policy Set
 
-This JSON-LD is the decoded Base64 content of `Contract.rule.contentAttachment.data` in this example.
+This JSON-LD is the decoded Base64 content of `DocumentReference.content.attachment.data` in this example.
 
 ```json
 {
   "@context": "https://profiles.ihe.net/ITI/DIS/schemas/dis-dpv-odrl-draft-1.jsonld",
   "@type": "Set",
-  "uid": "https://governance.example.org/policies/uc1-bulk-cohort/versions/1.0",
+  "uid": "https://governance.example.org/policies/staged-patient/versions/1.0",
   "profile": "disdpv:Policy",
   "dis:reversibilityMode": "irreversible",
   "dis:identity-linkage-scope": {
     "@type": "@json",
     "@value": {
-      "type": "cross-community",
+      "type": "source-institution",
       "identifier": {
-        "system": "https://study.example.org/identifiers/linkage-scope",
-        "value": "epi-cohort-2026"
+        "system": "https://hospital.example.org/identifiers/linkage-scope",
+        "value": "lab-project-2026"
       }
     }
   },
   "obligation": [
     {
-      "uid": "https://governance.example.org/policies/uc1-bulk-cohort/versions/1.0#hash-identifier",
+      "uid": "https://governance.example.org/policies/staged-patient/versions/1.0#hash-identifier",
       "target": {
         "@type": "AssetCollection",
         "source": "disdpv:personal-information",
@@ -70,14 +70,14 @@ This JSON-LD is the decoded Base64 content of `Contract.rule.contentAttachment.d
             "leftOperand": "dis:pseudonymSystem",
             "operator": "eq",
             "rightOperand": {
-              "@id": "https://study.example.org/identifiers/pseudonym"
+              "@id": "https://hospital.example.org/identifiers/pseudonym"
             }
           }
         ]
       }
     },
     {
-      "uid": "https://governance.example.org/policies/uc1-bulk-cohort/versions/1.0#remove-name",
+      "uid": "https://governance.example.org/policies/staged-patient/versions/1.0#remove-name",
       "target": {
         "@type": "AssetCollection",
         "source": "disdpv:personal-information",
@@ -108,7 +108,7 @@ This JSON-LD is the decoded Base64 content of `Contract.rule.contentAttachment.d
       "action": "dis:remove"
     },
     {
-      "uid": "https://governance.example.org/policies/uc1-bulk-cohort/versions/1.0#birth-year",
+      "uid": "https://governance.example.org/policies/staged-patient/versions/1.0#birth-year",
       "target": {
         "@type": "AssetCollection",
         "source": "disdpv:personal-information",
@@ -157,10 +157,10 @@ This JSON-LD is the decoded Base64 content of `Contract.rule.contentAttachment.d
         "dis:ruleOrder": {
           "@list": [
             {
-              "@id": "https://governance.example.org/policies/uc1-bulk-cohort/versions/1.0#hash-identifier"
+              "@id": "https://governance.example.org/policies/staged-patient/versions/1.0#hash-identifier"
             },
             {
-              "@id": "https://governance.example.org/policies/uc1-bulk-cohort/versions/1.0#remove-name"
+              "@id": "https://governance.example.org/policies/staged-patient/versions/1.0#remove-name"
             }
           ]
         }
@@ -170,7 +170,7 @@ This JSON-LD is the decoded Base64 content of `Contract.rule.contentAttachment.d
         "dis:ruleOrder": {
           "@list": [
             {
-              "@id": "https://governance.example.org/policies/uc1-bulk-cohort/versions/1.0#birth-year"
+              "@id": "https://governance.example.org/policies/staged-patient/versions/1.0#birth-year"
             }
           ]
         }

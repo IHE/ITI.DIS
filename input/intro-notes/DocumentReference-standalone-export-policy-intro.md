@@ -2,18 +2,18 @@
 
 ### Decoded ODRL De-Identification Policy Set
 
-This JSON-LD is the decoded Base64 content of `Contract.rule.contentAttachment.data` in this example.
+This JSON-LD is the decoded Base64 content of `DocumentReference.content.attachment.data` in this example.
 
 ```json
 {
   "@context": "https://profiles.ihe.net/ITI/DIS/schemas/dis-dpv-odrl-draft-1.jsonld",
   "@type": "Set",
-  "uid": "https://export.example.org/fhir/Contract/standalone-export-policy/versions/1.0",
+  "uid": "https://export.example.org/fhir/DocumentReference/standalone-export-policy/versions/1.0",
   "profile": "disdpv:Policy",
   "dis:reversibilityMode": "irreversible",
   "obligation": [
     {
-      "uid": "https://export.example.org/fhir/Contract/standalone-export-policy/versions/1.0#remove-name",
+      "uid": "https://export.example.org/fhir/DocumentReference/standalone-export-policy/versions/1.0#remove-name",
       "target": {
         "@type": "AssetCollection",
         "source": "disdpv:personal-information",
@@ -51,7 +51,7 @@ This JSON-LD is the decoded Base64 content of `Contract.rule.contentAttachment.d
         "dis:ruleOrder": {
           "@list": [
             {
-              "@id": "https://export.example.org/fhir/Contract/standalone-export-policy/versions/1.0#remove-name"
+              "@id": "https://export.example.org/fhir/DocumentReference/standalone-export-policy/versions/1.0#remove-name"
             }
           ]
         }

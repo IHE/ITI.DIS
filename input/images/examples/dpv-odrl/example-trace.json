@@ -129,15 +129,18 @@
   },
   "assignments": {
     "remove-all": {
-      "authorizationContractReference": "https://governance.example.org/fhir/Contract/remove-all-authorization/_history/1",
+      "authorizationDocumentReference": "https://governance.example.org/fhir/DocumentReference/remove-all-authorization/_history/1",
       "permissionUid": "https://governance.example.org/permits/remove-all/versions/1#names",
-      "policyContractReference": "https://governance.example.org/fhir/Contract/remove-all-policy/_history/1",
-      "policyContractUrl": "https://governance.example.org/policies/remove-all",
-      "policyContractVersion": "1.0",
-      "executionPlanContractReference": "https://manager.example.org/fhir/Contract/remove-all-plan/_history/3",
-      "executionPlanContractSupportingInfo": [
+      "policyDocumentReference": "https://governance.example.org/fhir/DocumentReference/remove-all-policy/_history/1",
+      "policyCanonicalUrl": "https://governance.example.org/policies/remove-all",
+      "policyVersion": "1.0",
+      "executionPlanDocumentReference": "https://manager.example.org/fhir/DocumentReference/remove-all-plan/_history/3",
+      "executionPlanRelatesTo": [
         {
-          "reference": "https://governance.example.org/fhir/Contract/remove-all-policy/_history/1"
+          "code": "transforms",
+          "target": {
+            "reference": "https://governance.example.org/fhir/DocumentReference/remove-all-policy/_history/1"
+          }
         }
       ],
       "mappingRevision": "https://profiles.ihe.net/ITI/DIS/bindings/dis-fhir-r4-dpv-mapping-3.jsonld",
@@ -149,7 +152,7 @@
       },
       "expectedProvenance": {
         "policy": [
-          "https://governance.example.org/fhir/Contract/remove-all-policy/_history/1"
+          "https://governance.example.org/fhir/DocumentReference/remove-all-policy/_history/1"
         ],
         "target": [
           {
@@ -175,15 +178,18 @@
       ]
     },
     "keep-providers": {
-      "authorizationContractReference": "https://governance.example.org/fhir/Contract/keep-providers-authorization/_history/1",
+      "authorizationDocumentReference": "https://governance.example.org/fhir/DocumentReference/keep-providers-authorization/_history/1",
       "permissionUid": "https://governance.example.org/permits/keep-providers/versions/1#names",
-      "policyContractReference": "https://governance.example.org/fhir/Contract/keep-providers-policy/_history/1",
-      "policyContractUrl": "https://governance.example.org/policies/keep-providers",
-      "policyContractVersion": "1.0",
-      "executionPlanContractReference": "https://manager.example.org/fhir/Contract/keep-providers-plan/_history/3",
-      "executionPlanContractSupportingInfo": [
+      "policyDocumentReference": "https://governance.example.org/fhir/DocumentReference/keep-providers-policy/_history/1",
+      "policyCanonicalUrl": "https://governance.example.org/policies/keep-providers",
+      "policyVersion": "1.0",
+      "executionPlanDocumentReference": "https://manager.example.org/fhir/DocumentReference/keep-providers-plan/_history/3",
+      "executionPlanRelatesTo": [
         {
-          "reference": "https://governance.example.org/fhir/Contract/keep-providers-policy/_history/1"
+          "code": "transforms",
+          "target": {
+            "reference": "https://governance.example.org/fhir/DocumentReference/keep-providers-policy/_history/1"
+          }
         }
       ],
       "mappingRevision": "https://profiles.ihe.net/ITI/DIS/bindings/dis-fhir-r4-dpv-mapping-3.jsonld",
@@ -195,7 +201,7 @@
       },
       "expectedProvenance": {
         "policy": [
-          "https://governance.example.org/fhir/Contract/keep-providers-policy/_history/1"
+          "https://governance.example.org/fhir/DocumentReference/keep-providers-policy/_history/1"
         ],
         "target": [
           {

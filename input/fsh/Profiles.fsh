@@ -55,57 +55,63 @@ Severity: #error
 Expression: "agent.where(type.coding.where(system = 'http://terminology.hl7.org/CodeSystem/provenance-participant-type' and code = 'performer').exists()).count() = 1"
 
 
-RuleSet: DISODRLContract
+RuleSet: DISODRLDocument
 * id 1..1
 * meta.versionId 1..1
-* url 1..1
-* version 1..1
-* identifier 1..1
-* identifier.system 1..1
-* identifier.system = "urn:ietf:rfc:3986" (exactly)
-* identifier.value 1..1
-* identifier.value obeys dis-absolute-iri
-* name 1..1
-* issued 1..1
-* rule 1..1
-* rule.content[x] only Attachment
-* rule.contentAttachment.contentType 1..1
-* rule.contentAttachment.contentType = #"application/ld+json" (exactly)
-* rule.contentAttachment.data 1..1
-* rule.contentAttachment.url 0..0
+* masterIdentifier 1..1
+* masterIdentifier.system 1..1
+* masterIdentifier.system = "urn:ietf:rfc:3986" (exactly)
+* masterIdentifier.value 1..1
+* masterIdentifier.value obeys dis-absolute-iri
+* status 1..1
+* subject 0..0
+* date 1..1
+* author 1..1
+* author only Reference(Organization)
+* author.identifier 1..1
+* author.identifier.system 1..1
+* author.identifier.system = "urn:ietf:rfc:3986" (exactly)
+* author.identifier.value 1..1
+* author.identifier.value obeys dis-absolute-iri
+* description 1..1
+* extension contains DISCanonicalVersion named canonicalVersion 1..1
+* content 1..1
+* content.attachment.contentType 1..1
+* content.attachment.contentType = #"application/ld+json" (exactly)
+* content.attachment.data 1..1
+* content.attachment.url 0..0
+* content.format 1..1
 
 Profile: DISPolicy
-Parent: Contract
+Parent: DocumentReference
 Id: DIS-Policy
-Title: "DIS De-Identification Policy Contract"
-Description: "Versioned Contract carrying a reusable ODRL Set of de-identification duties."
-* insert DISODRLContract
-* status 1..1
-* authority 1..1
-* authority only Reference(Organization)
-* applies 1..1
+Title: "DIS De-Identification Policy"
+Description: "Versioned DocumentReference carrying a reusable W3C ODRL 2.2 Policy Set of de-identification duties (application/ld+json)."
+* insert DISODRLDocument
+* type 1..1
+* type = https://profiles.ihe.net/ITI/DIS/CodeSystem/dis-document-type#dis-policy
+* content.format = https://profiles.ihe.net/ITI/DIS/CodeSystem/dis-odrl-format#dis-policy
+* context.period 1..1
 
 Profile: DISExecutionPlan
-Parent: Contract
+Parent: DocumentReference
 Id: DIS-ExecutionPlan
-Title: "DIS De-Identification Execution Plan Contract"
-Description: "Task-specific Contract carrying a compiled ODRL Set derived from the approved policy."
-* insert DISODRLContract
+Title: "DIS De-Identification Execution Plan"
+Description: "Task-specific DocumentReference carrying a compiled W3C ODRL 2.2 Execution Plan Set derived from the approved policy (application/ld+json)."
+* insert DISODRLDocument
 * type 1..1
 * type = https://profiles.ihe.net/ITI/DIS/CodeSystem/dis-document-type#dis-execution-plan
-* authority 1..1
-* authority only Reference(Organization)
-* subject 1..1
-* subject only Reference(Organization)
-* supportingInfo 1..1
-* supportingInfo only Reference(DISPolicy)
-* supportingInfo.reference 1..1
-* supportingInfo.reference obeys dis-versioned-contract-reference
+* content.format = https://profiles.ihe.net/ITI/DIS/CodeSystem/dis-odrl-format#dis-execution-plan
+* relatesTo 1..1
+* relatesTo.code = #transforms (exactly)
+* relatesTo.target only Reference(DISPolicy)
+* relatesTo.target.reference 1..1
+* relatesTo.target.reference obeys dis-versioned-document-reference
 
-Invariant: dis-versioned-contract-reference
-Description: "Reference identifies one exact Contract revision on an HTTPS FHIR server."
+Invariant: dis-versioned-document-reference
+Description: "Reference identifies one exact DocumentReference revision on an HTTPS FHIR server."
 Severity: #error
-Expression: "$this.matches('^https://[^?# ]+/Contract/[A-Za-z0-9.-]{1,64}/_history/[A-Za-z0-9.-]{1,64}$')"
+Expression: "$this.matches('^https://[^?# ]+/DocumentReference/[A-Za-z0-9.-]{1,64}/_history/[A-Za-z0-9.-]{1,64}$')"
 
 Invariant: dis-source-policy-version
 Description: "The source policy identifier includes its URL and business version."

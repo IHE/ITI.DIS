@@ -29,7 +29,7 @@ Description: "Identifies each input to a DIS work order."
 Extension: DISPayloadSet
 Id: dis-payload-set
 Title: "DIS Payload Set Metadata"
-Description: "Associates the binding, version and selection format with the manifest carried by one Task input. A job input also identifies its Agreement permission, purpose, approved policy and any optional policy content or supplied lookup table."
+Description: "Associates the binding, version and selection format with the manifest carried by one Task input. A job input also identifies its Agreement permission, purpose, approved policy and any optional inline policy DocumentReference, detached signature Provenance, or supplied lookup table."
 Context: Task.input
 * extension contains
     setId 1..1 and
@@ -40,6 +40,7 @@ Context: Task.input
     purpose 0..1 and
     policy 0..1 and
     policyContent 0..1 and
+    policySignature 0..1 and
     lookupTable 0..1
 * extension[setId].value[x] 1..1
 * extension[setId].value[x] only string
@@ -60,19 +61,13 @@ Context: Task.input
 * extension[policy].value[x] only canonical
 * extension[policy].value[x] obeys dis-source-policy-version
 * extension[policyContent].value[x] 1..1
-* extension[policyContent].value[x] only Reference(DISPolicyContent)
-* extension[policyContent].value[x] obeys dis-work-order-local-policy
+* extension[policyContent].value[x] only Reference(DISPolicy)
+* extension[policyContent].value[x] obeys dis-work-order-local-reference
+* extension[policySignature].value[x] 1..1
+* extension[policySignature].value[x] only Reference(DISSignatureProvenance)
+* extension[policySignature].value[x] obeys dis-work-order-local-reference
 * extension[lookupTable].value[x] 1..1
 * extension[lookupTable].value[x] only Reference(DISLookupTable)
-
-Profile: DISPolicyContent
-Parent: Binary
-Id: DIS-PolicyContent
-Title: "DIS Policy Content Binary"
-Description: "Contained Binary carrying a serialized FHIR R4 Policy Contract in a job submission."
-* id 1..1
-* contentType = #"application/fhir+json" (exactly)
-* data 1..1
 
 RuleSet: DISWorkOrderSubmission
 * identifier 1..1
@@ -97,15 +92,20 @@ Profile: DISDeIdentificationJob
 Parent: Task
 Id: DIS-DeIdentificationJob
 Title: "De-Identification Job"
-Description: "FHIR R4 representation of the de-identification job submitted through ITI-x1. Each payload set identifies the applicable Agreement permission, purpose and exact approved policy version."
+Description: "FHIR R4 representation of the de-identification job submitted through ITI-x1. References the versioned Data Request Authorization DocumentReference (with optional logical agreementId / uid identifier) and identifies each payload set's Agreement permission, purpose, and exact approved policy version."
 * insert DISWorkOrderSubmission
 * code = $DISWorkOrderType#de-identification-job
-* contained only DISPolicyContent
+* contained only DISPolicy or DISSignatureProvenance
 * input contains authorization 1..1 and payloadSet 1..*
 * input[authorization].type = $DISTaskInput#authorization
 * input[authorization].value[x] 1..1
-* input[authorization].value[x] only Reference(DISDataRequestAuthorizationContract)
+* input[authorization].value[x] only Reference(DISDataRequestAuthorization)
 * input[authorization].value[x].reference 1..1
+* input[authorization].value[x].identifier 0..1
+* input[authorization].value[x].identifier.system 1..1
+* input[authorization].value[x].identifier.system = "urn:ietf:rfc:3986" (exactly)
+* input[authorization].value[x].identifier.value 1..1
+* input[authorization].value[x].identifier.value obeys dis-absolute-iri
 * input[authorization] obeys dis-work-order-authorization
 * insert DISWorkOrderPayloadSet
 * input[payloadSet].extension[payloadSet].extension[permission] 1..1
@@ -142,11 +142,12 @@ Description: "FHIR R4 representation of a de-identification task submitted throu
 * input[payloadSet].extension[payloadSet].extension[purpose] 0..0
 * input[payloadSet].extension[payloadSet].extension[policy] 0..0
 * input[payloadSet].extension[payloadSet].extension[policyContent] 0..0
+* input[payloadSet].extension[payloadSet].extension[policySignature] 0..0
 * input[payloadSet].extension[payloadSet].extension[lookupTable] 0..0
 * input[executionPlan].type = $DISTaskInput#execution-plan
 * input[executionPlan].value[x] only Reference(DISExecutionPlan)
 * input[executionPlan].value[x].reference 1..1
-* input[executionPlan].value[x].reference obeys dis-versioned-contract-reference
+* input[executionPlan].value[x].reference obeys dis-versioned-document-reference
 * input[ruleSetId].type = $DISTaskInput#rule-set-id
 * input[ruleSetId].value[x] only string
 * input[stageId].type = $DISTaskInput#stage-id
@@ -167,15 +168,15 @@ Description: "The manifest format is dis-resource-list or fhir-bulk-data."
 Severity: #error
 Expression: "$this = 'dis-resource-list' or $this = 'fhir-bulk-data'"
 
-Invariant: dis-work-order-local-policy
-Description: "Supplied policy content points to a contained Binary."
+Invariant: dis-work-order-local-reference
+Description: "Supplied inline policy or signature Provenance points to a contained resource."
 Severity: #error
 Expression: "reference.matches('^#[A-Za-z0-9.-]{1,64}$')"
 
 Invariant: dis-work-order-authorization
-Description: "Authorization references the exact version of a DIS Data Request Authorization Contract using an absolute HTTPS URL."
+Description: "Authorization references the exact version of a DIS Data Request Authorization DocumentReference using an absolute HTTPS URL."
 Severity: #error
-Expression: "value.ofType(Reference).reference.matches('^https://[^?# ]+/Contract/[A-Za-z0-9.-]{1,64}/_history/[A-Za-z0-9.-]{1,64}$')"
+Expression: "value.ofType(Reference).reference.matches('^https://[^?# ]+/DocumentReference/[A-Za-z0-9.-]{1,64}/_history/[A-Za-z0-9.-]{1,64}$')"
 
 Invariant: dis-absolute-iri
 Description: "The identifier is an absolute IRI."

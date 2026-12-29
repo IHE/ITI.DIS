@@ -24,7 +24,7 @@ Submit and discuss profile feedback through [IHE ITI.DIS GitHub Issues](https://
 - [Data Recipient actor and push delivery](#data-recipient-and-push-delivery)
 - **[DICOM and CDA binding conformance](draft-native-payload-bindings.html):** complete native policy and plan schemas, capabilities, output and evidence mappings, and cross-set linkage rules for use cases that require shared identifiers.
 - [Asynchronous job and task cancellation](#asynchronous-job-and-task-cancellation)
-- [Contract signatures and disclosure](#policy-plan-and-signed-disclosure)
+- [Document signatures and disclosure](#policy-plan-and-signed-disclosure)
 - [Future policy management transaction](#future-policy-management-transaction)
 - **Draft contract review:** confirm the payload set transaction contract, capability declarations, stage ordering, and release authorization. Complete detailed conformance procedures and validate them against the agreed baseline.
 
@@ -60,9 +60,9 @@ The [DIS-ASYNC-JOB option](volume-1.html#1pxx24-asynchronous-job-processing-opti
 
 <a name="policy-plan-and-signed-disclosure"> </a>
 
-#### Contract signatures and disclosure
+#### Document signatures and disclosure
 
-The [Contract signature and disclosure rules](volume-3-contract-rules.html#contract-signatures) use `Contract.signer.signature` for DIS digital signatures. Deployments choose signature requirements for authorization, policy, and execution plans, and configure disclosure of supporting Contracts. The [UC-4 worked example](examples-cloud-decision-support.html#signature-verification) demonstrates verification when a deployment requires the policy signature.
+The [Document signature and disclosure rules](volume-3-contract-rules.html#document-signatures) use detached [DIS Detached Signature Provenance](StructureDefinition-DIS-SignatureProvenance.html) (`Provenance.signature` JWS) for DIS digital signatures on `DocumentReference` artifacts. Deployments choose signature requirements for authorization, policy, and execution plan `DocumentReference` resources, and configure disclosure of supporting documents. The [UC-4 worked example](examples-cloud-decision-support.html#signature-verification) demonstrates verification when a deployment requires the policy signature.
 
 <a name="future-policy-management-transaction"> </a>
 
