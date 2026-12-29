@@ -59,7 +59,8 @@ A DIS policy is carried in a [profiled FHIR R4 DocumentReference](StructureDefin
 
 | `DocumentReference` element | Cardinality | Description |
 |---|---|---|
-| `id`, `meta.versionId` | 1..1 each | Identify the exact resource revision in a version-specific FHIR reference (`/DocumentReference/{id}/_history/{vid}`). |
+| `id` | 1..1 | Identifies the resource (logical ID or contained fragment ID). |
+| `meta.versionId` | 0..1 | Required for repository-hosted revisions referenced via `/DocumentReference/{id}/_history/{vid}`; omitted when carried inline in `Task.contained` per FHIR R4 `dom-4`. |
 | `masterIdentifier` | 1..1 | Set revision `uid`, with `system = urn:ietf:rfc:3986`. |
 | `extension[dis-canonical-version]` | 1..1 | Exact policy canonical URL and business version (`canonical\|version`). |
 | `status` | 1..1 | Policy document status (`current` for active policy revisions). |

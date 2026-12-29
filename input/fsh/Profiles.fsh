@@ -57,7 +57,6 @@ Expression: "agent.where(type.coding.where(system = 'http://terminology.hl7.org/
 
 RuleSet: DISODRLDocument
 * id 1..1
-* meta.versionId 1..1
 * masterIdentifier 1..1
 * masterIdentifier.system 1..1
 * masterIdentifier.system = "urn:ietf:rfc:3986" (exactly)
@@ -88,6 +87,8 @@ Id: DIS-Policy
 Title: "DIS De-Identification Policy"
 Description: "Versioned DocumentReference carrying a reusable W3C ODRL 2.2 Policy Set of de-identification duties (application/ld+json)."
 * insert DISODRLDocument
+* meta.versionId 0..1
+* meta.versionId ^comment = "Required for repository-hosted Policy DocumentReference revisions referenced via /DocumentReference/{id}/_history/{vid}; SHALL be omitted when carried inline in Task.contained per FHIR R4 dom-4."
 * type 1..1
 * type = https://profiles.ihe.net/ITI/DIS/CodeSystem/dis-document-type#dis-policy
 * content.format = https://profiles.ihe.net/ITI/DIS/CodeSystem/dis-odrl-format#dis-policy
@@ -99,6 +100,7 @@ Id: DIS-ExecutionPlan
 Title: "DIS De-Identification Execution Plan"
 Description: "Task-specific DocumentReference carrying a compiled W3C ODRL 2.2 Execution Plan Set derived from the approved policy (application/ld+json)."
 * insert DISODRLDocument
+* meta.versionId 1..1
 * type 1..1
 * type = https://profiles.ihe.net/ITI/DIS/CodeSystem/dis-document-type#dis-execution-plan
 * content.format = https://profiles.ihe.net/ITI/DIS/CodeSystem/dis-odrl-format#dis-execution-plan

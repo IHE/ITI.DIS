@@ -21,7 +21,7 @@ This example deployment requires a detached Policy `DocumentReference` signature
 ```json
 {
   "kty": "RSA",
-  "n": "4v8TNjfqbdbHvr0DhjD5FrvxI6tssT7nQqOQEG5qa6bmR4Nd6e9BJ-F2_uY4zAuRPoFem-L2uWb7SdYE4oSqnUbICDMZYTOJ6rJorv689vd0uPIhY41RbqOcNi8-dH7JicWYulfAqUSeRf7lYIxrwOacxZprELir5lj9WgnK3eDZ5PUmM_2jvHObyjA70_WXqSu8nqJ_tqJi2DaPDnzTph9FkT3GYvRvAGWPpPk4lNyYSbMydF3MqguW5S3Ik9VKgRuBJVgCrO9c5dubt2ubtfagNssaYROiSZksA6Y06b7Ra-U-gjhxDef0QKDhJH7nQoxEOm0pj0dAdhzVhksywQ",
+  "n": "yik4zEyz4_DJInzdOWwZe_bPNBJ3wtgybOrNmWyNSwqf-uzPui19llFToQuvJ5nsv8yndEC96DHYqqWwohzcr2YdZ7fMyIiPiEpAaONJE14QGDByXG61rdrr27W-s5uZTa34Il-B_z6eUy3M7Uqxx3iMRERKrq-KbiN_ynpPYmSWt9obdfxTl_C6vSzX4iKrjueZH2GyWiW1TzlUP4bu1EUbZ27qnK_QrCKAD8SdzORDgDOBywce00VYQgTgjl8jvv2t-meOfgivvdgp_bYrX3Wac3KpaU0uErL8mQ46HAZhKT9e9rjDt5xKJ8es25Ya7-yvDx9BhQN8h5KeXyvbPw",
   "e": "AQAB",
   "kid": "dis-example-issuer-rs256"
 }
@@ -30,7 +30,7 @@ This example deployment requires a detached Policy `DocumentReference` signature
 1. Resolve the contained `DocumentReference` referenced by `policyContent` (`#approved-policy`) and confirm its `extension[dis-canonical-version]` matches the canonical URL and business version approved by the selected permission. The same `DocumentReference` (and its detached [Signature Provenance](Provenance-uc4-cloud-decision-support-policy-signature.html)) can be obtained from the trusted policy repository.
 2. Resolve the contained `Provenance` referenced by `policySignature` (`#approved-policy-signature`), verify that `Provenance.target[0].reference` points to `#approved-policy` (or to the exact versioned `/DocumentReference/{id}/_history/{vid}` URL when repository-resolved), read `Provenance.signature[0]` (`targetFormat = application/fhir+json`, `sigFormat = application/jose`), and Base64-decode its `data` to obtain the detached compact JWS. Confirm that the protected header identifies `RS256` and the provisioned `kid`, and confirm that `Provenance.signature[0].who` identifies the trusted approval authority.
 3. For this example's signing procedure, serialize the complete target Policy `DocumentReference` resource as canonical UTF-8 JSON with alphabetically sorted object properties, original array order, and no whitespace between tokens (preserving whitespace inside string values). Because the signature lives in a detached `Provenance` resource rather than inside the signed document, no fields need to be stripped from the target `DocumentReference` prior to serialization.
-4. Verify the detached JWS over those UTF-8 bytes using the provisioned key, per [RFC 7515 Appendix F](https://www.rfc-editor.org/rfc/rfc7515#appendix-F). The original policy verifies. Changing its `meta.versionId`, `dis-canonical-version`, or embedded ODRL attachment makes verification fail. The Manager also checks the grant and policy currency (`context.period`) before admission.
+4. Verify the detached JWS over those UTF-8 bytes using the provisioned key, per [RFC 7515 Appendix F](https://www.rfc-editor.org/rfc/rfc7515#appendix-F). The original policy verifies. Changing its `masterIdentifier`, `dis-canonical-version`, or embedded ODRL attachment makes verification fail. (When carried inline in `Task.contained`, `meta.versionId` is omitted per FHIR R4 `dom-4`; repository-hosted copies include `meta.versionId` and sign over those exact bytes.) The Manager also checks the grant and policy currency (`context.period`) before admission.
 
 ## Synchronous Exchange
 
