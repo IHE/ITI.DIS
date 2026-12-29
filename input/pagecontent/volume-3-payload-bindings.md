@@ -26,8 +26,9 @@ The [De-Identification Job profile](StructureDefinition-DIS-DeIdentificationJob.
 | `manifestFormat` | code | Required | Required for the assigned manifest |
 | `permission` | uri | Required, identifies the selected Agreement permission by its `uid` | ITI-x1 only |
 | `purpose` | uri | Required, matches the selected Agreement permission’s approved purpose IRI | ITI-x1 only |
-| `policy` | canonical | Required, use `Contract.url\|Contract.version` | The execution plan carries the policy identity |
-| `policyContent` | Reference | Optional local reference to a contained Policy Content Binary | ITI-x1 only |
+| `policy` | canonical | Required, use `canonical\|version` matching the policy `DocumentReference`'s `dis-canonical-version` extension | The execution plan carries the policy identity |
+| `policyContent` | Reference | Optional local reference to a contained [DIS Policy](StructureDefinition-DIS-Policy.html) `DocumentReference` | ITI-x1 only |
+| `policySignature` | Reference | Optional local reference to a contained [DIS Signature Provenance](StructureDefinition-DIS-SignatureProvenance.html) `Provenance` attesting `policyContent` | ITI-x1 only |
 | `lookupTable` | Reference | Optional supplied lookup table for this set | Use the separate `lookup-table` input for an assigned lookup |
 {: .grid}
 

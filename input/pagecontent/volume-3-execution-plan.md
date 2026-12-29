@@ -10,16 +10,17 @@ The execution plan is the task-specific artifact produced from a validated polic
 
 ## 3:PXX.3.1 Execution Plan Format
 
-An execution plan is a task-specific FHIR R4 [Execution Plan Contract](StructureDefinition-DIS-ExecutionPlan.html). It carries a compiled [ODRL Set](odrl-content.html#execution-plan-set), uses the Set revision `uid` as its identifier, and carries the Manager in `authority` and the assigned De-Identifier in `subject`, both as Organization references. It supplies `id`, `meta.versionId`, `url`, `version`, `name`, and `issued`. The Set is carried in one inline `rule.contentAttachment` as Base64-encoded UTF-8 JSON-LD with content type `application/ld+json`. Apply the [shared Contract signature rules](volume-3-contract-rules.html#contract-signatures).
+An execution plan is a task-specific FHIR R4 [Execution Plan DocumentReference](StructureDefinition-DIS-ExecutionPlan.html). It carries a compiled [ODRL Set](odrl-content.html#execution-plan-set), uses the Set revision `uid` in `masterIdentifier` (`system = urn:ietf:rfc:3986`), records the Manager in `author` as an Organization reference (`identifier.system = urn:ietf:rfc:3986`), and supplies `id`, `meta.versionId`, `extension[dis-canonical-version]`, `status`, `type` (`dis-document-type#dis-execution-plan`), `date`, and `description`. The Set is carried in one inline `content[0].attachment` as Base64-encoded UTF-8 JSON-LD with `contentType = application/ld+json` (`url` omitted) and `content[0].format = dis-odrl-format#dis-execution-plan`. Apply the [shared document signature rules](volume-3-contract-rules.html#document-signatures) using a detached `Provenance` signature when required by deployment policy.
 
 <div id="3pxx141-library-resource-structure"> </div>
 <div id="3pxx211-execution-plan-contract-structure"> </div>
+<div id="3pxx311-execution-plan-contract-structure"> </div>
 
-### 3:PXX.3.1.1 Execution Plan Contract Structure
+### 3:PXX.3.1.1 Execution Plan DocumentReference Structure
 
 <div id="execution-plan-source-policy"> </div>
 
-The plan SHALL identify its source policy with exactly one `Contract.supportingInfo` reference to the Policy Contract, using an absolute HTTPS URL ending in `/Contract/{id}/_history/{vid}`. Before dispatch, the Manager SHALL verify that this reference identifies the exact Policy Contract approved by the selected permission. The Manager SHALL retain the exact authorization Contract revision and permission `uid` with the assignment. The De-Identifier SHALL confirm that the assignment parties match the plan and copy the source policy reference URL into the task's `Provenance.policy`. The De-Identifier can use the reference for evidence without retrieving the policy. The Manager SHALL verify that returned evidence names the same policy version before accepting or releasing the result. The reference SHALL exclude credentials and temporary access tokens.
+The plan SHALL identify its source policy with exactly one `DocumentReference.relatesTo` entry (`code = transforms`) whose `target.reference` points to the Policy `DocumentReference`, using an absolute HTTPS URL ending in `/DocumentReference/{id}/_history/{vid}`. Before dispatch, the Manager SHALL verify that this reference identifies the exact Policy `DocumentReference` approved by the selected permission. The Manager SHALL retain the exact authorization `DocumentReference` revision and permission `uid` with the assignment. The De-Identifier SHALL confirm that `DocumentReference.author` matches the authenticated Manager and copy the source policy reference URL from `relatesTo.target.reference` into the task's `Provenance.policy`. The De-Identifier can use the reference for evidence without retrieving the policy. The Manager SHALL verify that returned evidence names the same policy version before accepting or releasing the result. The reference SHALL exclude credentials and temporary access tokens.
 
 <div id="policy-compilation"> </div>
 <div id="3pxx24-policy-compilation"> </div>
@@ -28,7 +29,7 @@ The plan SHALL identify its source policy with exactly one `Contract.supportingI
 
 ## 3:PXX.3.2 Policy Compilation
 
-Before dispatching tasks via ITI-x3, the De-ID Manager resolves targets against the payload binding and assembles the execution plan from the validated policy Contract.
+Before dispatching tasks via ITI-x3, the De-ID Manager resolves targets against the payload binding and assembles the execution plan from the validated policy `DocumentReference`.
 
 
 ### 3:PXX.3.2.1 Resolve Policy Targets
@@ -41,21 +42,21 @@ The De-ID Manager SHALL resolve DPV–ODRL targets using the DPV Category Mappin
 
 Use one immutable DPV mapping revision that applies to the assignment's binding, release, and manifest format. For standalone document export, the Integrated actor establishes a verified R4 resource selection from the authorized document entries before compilation. The Manager SHALL fail compilation if the selected revision does not cover the required targets.
 
-1. The Manager admits the job under [ITI-x1](volume-2.html#23x1-submit-de-identification-job-iti-x1), including verification of the exact authorized Policy Contract revision and input scope. It chooses an immutable mapping revision for the assigned binding and release, checks the assignment against the mapping's declared scope, and verifies support for each category, role, location and applicable action.
+1. The Manager admits the job under [ITI-x1](volume-2.html#23x1-submit-de-identification-job-iti-x1), including verification of the exact authorized Policy `DocumentReference` revision and input scope. It chooses an immutable mapping revision for the assigned binding and release, checks the assignment against the mapping's declared scope, and verifies support for each category, role, location and applicable action.
 2. The Manager resolves roles from verified assignment inputs. If role uncertainty could change the winning rule or its action for a selected element, the Manager SHALL fail compilation. It SHALL fail before dispatch when requested coverage is unsupported. A supported optional element that is absent contributes zero matches. The Manager retains the selector for an optional mapped element where the binding permits that selector to be evaluated independently of the element's presence.
 3. The Manager compiles the [DIS Execution Plan Set](odrl-content.html#execution-plan-set) with `profile` equal to `disdpv:ExecutionPlan` and adds exactly one `disdpv:mappingRevision` as an absolute IRI reference. Every compiled obligation SHALL carry its `dis:sourceRule` and a concrete selector tied to the verified assignment manifest. The Manager SHALL preserve source rule order and the mapping's expansion order. The Manager SHALL check the dispatch actor's support for the DPV–ODRL Execution Plan profile and the applicable [processing capabilities](volume-3-fhir-addressing.html#fhir-processing-capabilities).
-4. The De-Identifier checks the plan, its mapping revision for the declared binding and release, and the exact inputs verified for [ITI-x3](volume-2.html#23x3-submit-de-identification-task-iti-x3). It evaluates the concrete rules and validates the output. It uses the Plan Contract's exact source Policy Contract reference in `Provenance.policy`. The Manager records the authorization, plan, mapping revision, and returned evidence for the assignment. This trace stays subject to the existing DIS disclosure controls. Worker evidence need not disclose role-resolution details or source names.
+4. The De-Identifier checks the plan, its mapping revision for the declared binding and release, and the exact inputs verified for [ITI-x3](volume-2.html#23x3-submit-de-identification-task-iti-x3). It evaluates the concrete rules and validates the output. It uses the Plan `DocumentReference`'s exact source Policy `DocumentReference` reference in `Provenance.policy`. The Manager records the authorization, plan, mapping revision, and returned evidence for the assignment. This trace stays subject to the existing DIS disclosure controls. Worker evidence need not disclose role-resolution details or source names.
 
 <div id="execution-plan-assembly"> </div>
 <div id="3pxx152-assemble-the-plan-and-check-capabilities"> </div>
 
 ### 3:PXX.3.2.2 Assemble the Plan and Check Capabilities
 
-**Execution plan assembly.** The Manager preserves rule order and source rule IDs and adds the resolved scope to salted hash and encryption rules. The Manager binds the rules to the [verified assignment inputs](volume-3-payload-bindings.html#assigned-input-verification) and assembles the resolved or validated rules into a compiled [ODRL Execution Plan Set](odrl-content.html#execution-plan-set) and packages the plan in a Contract resource with `Contract.type` coding `dis-execution-plan` from the [DIS Document Type CodeSystem](CodeSystem-dis-document-type.html).
+**Execution plan assembly.** The Manager preserves rule order and source rule IDs and adds the resolved scope to salted hash and encryption rules. The Manager binds the rules to the [verified assignment inputs](volume-3-payload-bindings.html#assigned-input-verification) and assembles the resolved or validated rules into a compiled [ODRL Execution Plan Set](odrl-content.html#execution-plan-set) and packages the plan in a `DocumentReference` resource with `DocumentReference.type` coding `dis-execution-plan` from the [DIS Document Type CodeSystem](CodeSystem-dis-document-type.html) and `content.format` coding `dis-execution-plan` from the [DIS ODRL Format CodeSystem](CodeSystem-dis-odrl-format.html).
 
 **Capability verification.** The De-ID Manager SHALL verify that the complete assignment is supported by the target De-Identifier's [declared processing capabilities](volume-3-fhir-addressing.html#fhir-processing-capabilities) before dispatch. The Integrated actor applies the same check before local execution.
 
-For each applicable payload set, each ruleSet produces one execution plan Contract, dispatched as one ITI-x3 task for that set. When stages are declared, the Manager dispatches in stage order. Before dispatch, the Manager SHALL identify the exact source policy as specified in [Execution Plan Contract Structure](#execution-plan-source-policy).
+For each applicable payload set, each ruleSet produces one execution plan `DocumentReference`, dispatched as one ITI-x3 task for that set. When stages are declared, the Manager dispatches in stage order. Before dispatch, the Manager SHALL identify the exact source policy as specified in [Execution Plan DocumentReference Structure](#execution-plan-source-policy).
 
 <div id="fhir-r4-dpv-mapping"> </div>
 <div id="3pxx4217-fhir-r4-dpv-category-mapping"> </div>

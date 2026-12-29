@@ -49,10 +49,11 @@ Table 3:PXX.4.2.2-2 lists the resources that are part of the HL7 FHIR R4 protoco
 |-------------------------------|------|
 | `Task` | Request bodies for the ITI-x1 job submission and ITI-x3 task submission |
 | `Parameters` | ITI-x1, ITI-x3, ITI-x4 and ITI-x7 success responses carrying results |
-| `Provenance` | De-identification evidence |
+| `Provenance` | Cryptographic signature attestation (JWS) and de-identification evidence |
 | `OperationOutcome` | Error and validation reporting |
 | `Bundle` | Workflow packaging (message, result collection) |
-| `Contract` | Carries the [Data Request Authorization](volume-3-authorization.html#data-request-authorization-contract), [Policy Set](volume-3-policy.html#policy-contract-structure), and [Execution Plan Set](volume-3-execution-plan.html#execution-plan-format) |
+| `DocumentReference` | Carries the [Data Request Authorization](volume-3-authorization.html#data-request-authorization-contract), [Policy Set](volume-3-policy.html#policy-contract-structure), [Execution Plan Set](volume-3-execution-plan.html#execution-plan-format), and [Protected Lookup Tables](volume-3-lookup-tables.html#protected-lookup-tables) |
+| `List` | Input and result resource manifests (`DIS-ResourceManifest`) |
 | `CapabilityStatement` | Actor capability declaration |
 {: .grid}
 

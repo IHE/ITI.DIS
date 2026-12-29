@@ -6,7 +6,7 @@ Usage: #example
 Description: "De-identification evidence for the standalone clinical document export."
 * target = Reference(https://export.example.org/fhir/Bundle/standalone-export-output)
 * recorded = "2026-11-06T03:00:00Z"
-* policy = "https://export.example.org/fhir/Contract/standalone-export-policy/_history/1"
+* policy = "https://export.example.org/fhir/DocumentReference/standalone-export-policy/_history/1"
 * activity = https://profiles.ihe.net/ITI/DIS/CodeSystem/dis-activity#dis-task
 * agent.type = http://terminology.hl7.org/CodeSystem/provenance-participant-type#performer
 * agent.who.identifier.system = "https://export.example.org/identifiers/actor"
@@ -54,18 +54,15 @@ Usage: #example
 Description: "Approved policy applied locally before the standalone clinical document export."
 Title: "StandaloneExportPolicy"
 * meta.versionId = "1"
-* url = "https://export.example.org/fhir/Contract/standalone-export-policy"
-* version = "1.0"
-* name = "StandaloneExportPolicy"
-* status = #policy
-* issued = "2026-11-06T03:00:00Z"
-* authority.identifier.system = "urn:ietf:rfc:3986"
-* authority.identifier.value = "https://export.example.org/organizations/clinical-service"
-* applies.start = "2026-01-01"
-* applies.end = "2026-12-31"
-* identifier.value = "https://export.example.org/fhir/Contract/standalone-export-policy/versions/1.0"
-* rule.contentAttachment.contentType = #application/ld+json
-* rule.contentAttachment.data = "eyJAY29udGV4dCI6Imh0dHBzOi8vcHJvZmlsZXMuaWhlLm5ldC9JVEkvRElTL3NjaGVtYXMvZGlzLWRwdi1vZHJsLWRyYWZ0LTEuanNvbmxkIiwiQHR5cGUiOiJTZXQiLCJ1aWQiOiJodHRwczovL2V4cG9ydC5leGFtcGxlLm9yZy9maGlyL0NvbnRyYWN0L3N0YW5kYWxvbmUtZXhwb3J0LXBvbGljeS92ZXJzaW9ucy8xLjAiLCJwcm9maWxlIjoiZGlzZHB2OlBvbGljeSIsImRpczpyZXZlcnNpYmlsaXR5TW9kZSI6ImlycmV2ZXJzaWJsZSIsIm9ibGlnYXRpb24iOlt7InVpZCI6Imh0dHBzOi8vZXhwb3J0LmV4YW1wbGUub3JnL2ZoaXIvQ29udHJhY3Qvc3RhbmRhbG9uZS1leHBvcnQtcG9saWN5L3ZlcnNpb25zLzEuMCNyZW1vdmUtbmFtZSIsInRhcmdldCI6eyJAdHlwZSI6IkFzc2V0Q29sbGVjdGlvbiIsInNvdXJjZSI6ImRpc2RwdjpwZXJzb25hbC1pbmZvcm1hdGlvbiIsInJlZmluZW1lbnQiOlt7ImxlZnRPcGVyYW5kIjoiZGlzZHB2OmNhdGVnb3J5Iiwib3BlcmF0b3IiOiJlcSIsInJpZ2h0T3BlcmFuZCI6eyJAaWQiOiJwZDpOYW1lIn19LHsibGVmdE9wZXJhbmQiOiJkaXNkcHY6cGVyc29uUm9sZSIsIm9wZXJhdG9yIjoiZXEiLCJyaWdodE9wZXJhbmQiOnsiQGlkIjoiZGlzZHB2OnBhdGllbnQifX0seyJsZWZ0T3BlcmFuZCI6ImRpc2Rwdjpsb2NhdGlvbiIsIm9wZXJhdG9yIjoiZXEiLCJyaWdodE9wZXJhbmQiOnsiQGlkIjoiZGlzZHB2OnN0cnVjdHVyZWQifX1dfSwiYWN0aW9uIjoiZGlzOnJlbW92ZSJ9XSwiZGlzOnJ1bGVTZXRzIjp7IkBsaXN0IjpbeyJkaXM6cnVsZVNldElkIjoibG9jYWwtbmFtZS1yZW1vdmFsIiwiZGlzOnJ1bGVPcmRlciI6eyJAbGlzdCI6W3siQGlkIjoiaHR0cHM6Ly9leHBvcnQuZXhhbXBsZS5vcmcvZmhpci9Db250cmFjdC9zdGFuZGFsb25lLWV4cG9ydC1wb2xpY3kvdmVyc2lvbnMvMS4wI3JlbW92ZS1uYW1lIn1dfX1dfX0="
+* status = #current
+* date = "2026-11-06T03:00:00Z"
+* masterIdentifier.value = "https://export.example.org/fhir/DocumentReference/standalone-export-policy/versions/1.0"
+* extension[canonicalVersion].valueCanonical = "https://export.example.org/fhir/DocumentReference/standalone-export-policy|1.0"
+* author.identifier.value = "https://export.example.org/organizations/clinical-service"
+* description = "StandaloneExportPolicy"
+* context.period.start = "2026-01-01T00:00:00Z"
+* context.period.end = "2026-12-31T23:59:59Z"
+* content.attachment.data = "eyJAY29udGV4dCI6Imh0dHBzOi8vcHJvZmlsZXMuaWhlLm5ldC9JVEkvRElTL3NjaGVtYXMvZGlzLWRwdi1vZHJsLWRyYWZ0LTEuanNvbmxkIiwiQHR5cGUiOiJTZXQiLCJ1aWQiOiJodHRwczovL2V4cG9ydC5leGFtcGxlLm9yZy9maGlyL0RvY3VtZW50UmVmZXJlbmNlL3N0YW5kYWxvbmUtZXhwb3J0LXBvbGljeS92ZXJzaW9ucy8xLjAiLCJwcm9maWxlIjoiZGlzZHB2OlBvbGljeSIsImRpczpyZXZlcnNpYmlsaXR5TW9kZSI6ImlycmV2ZXJzaWJsZSIsIm9ibGlnYXRpb24iOlt7InVpZCI6Imh0dHBzOi8vZXhwb3J0LmV4YW1wbGUub3JnL2ZoaXIvRG9jdW1lbnRSZWZlcmVuY2Uvc3RhbmRhbG9uZS1leHBvcnQtcG9saWN5L3ZlcnNpb25zLzEuMCNyZW1vdmUtbmFtZSIsInRhcmdldCI6eyJAdHlwZSI6IkFzc2V0Q29sbGVjdGlvbiIsInNvdXJjZSI6ImRpc2RwdjpwZXJzb25hbC1pbmZvcm1hdGlvbiIsInJlZmluZW1lbnQiOlt7ImxlZnRPcGVyYW5kIjoiZGlzZHB2OmNhdGVnb3J5Iiwib3BlcmF0b3IiOiJlcSIsInJpZ2h0T3BlcmFuZCI6eyJAaWQiOiJwZDpOYW1lIn19LHsibGVmdE9wZXJhbmQiOiJkaXNkcHY6cGVyc29uUm9sZSIsIm9wZXJhdG9yIjoiZXEiLCJyaWdodE9wZXJhbmQiOnsiQGlkIjoiZGlzZHB2OnBhdGllbnQifX0seyJsZWZ0T3BlcmFuZCI6ImRpc2Rwdjpsb2NhdGlvbiIsIm9wZXJhdG9yIjoiZXEiLCJyaWdodE9wZXJhbmQiOnsiQGlkIjoiZGlzZHB2OnN0cnVjdHVyZWQifX1dfSwiYWN0aW9uIjoiZGlzOnJlbW92ZSJ9XSwiZGlzOnJ1bGVTZXRzIjp7IkBsaXN0IjpbeyJkaXM6cnVsZVNldElkIjoibG9jYWwtbmFtZS1yZW1vdmFsIiwiZGlzOnJ1bGVPcmRlciI6eyJAbGlzdCI6W3siQGlkIjoiaHR0cHM6Ly9leHBvcnQuZXhhbXBsZS5vcmcvZmhpci9Eb2N1bWVudFJlZmVyZW5jZS9zdGFuZGFsb25lLWV4cG9ydC1wb2xpY3kvdmVyc2lvbnMvMS4wI3JlbW92ZS1uYW1lIn1dfX1dfX0="
 
 Instance: standalone-export-input-author
 InstanceOf: Organization

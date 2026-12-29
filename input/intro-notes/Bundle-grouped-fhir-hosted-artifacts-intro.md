@@ -6,7 +6,7 @@ This Bundle carries an [ODRL Agreement](examples-odrl.html#decoded-authorization
 
 ### R5 ODRL De-Identification Policy Set
 
-This JSON-LD is the decoded `Contract.rule.contentAttachment.data` of `grouped-fhir-policy-imaging-report-r5`.
+This JSON-LD is the decoded `DocumentReference.content.attachment.data` of `grouped-fhir-policy-imaging-report-r5`.
 
 ```json
 {
@@ -69,7 +69,7 @@ This JSON-LD is the decoded `Contract.rule.contentAttachment.data` of `grouped-f
 
 ### R5 ODRL Execution Plan Set
 
-This JSON-LD is the decoded `Contract.rule.contentAttachment.data` of `grouped-fhir-plan-imaging-report-r5`.
+This JSON-LD is the decoded `DocumentReference.content.attachment.data` of `grouped-fhir-plan-imaging-report-r5`.
 
 ```json
 {

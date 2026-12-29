@@ -44,10 +44,6 @@ parameters:  # see https://confluence.hl7.org/display/FHIR/Implementation+Guide+
   path-resource:
     - input/resources
     - fsh-generated/resources
-  path-pages:
-    - input/pagecontent
-    - input/intro-notes
-    - fsh-generated/includes
   show-inherited-invariants: 'false'
   usage-stats-opt-out: 'false'
   logging: progress
@@ -77,17 +73,25 @@ resources:
     exampleCanonical: https://profiles.ihe.net/ITI/DIS/StructureDefinition/DIS-DeIdentificationTask
   Task/staged-async-advanced-task:
     exampleCanonical: https://profiles.ihe.net/ITI/DIS/StructureDefinition/DIS-DeIdentificationTask
-  Contract/staged-patient:
-    description: "Approved syntax policy that gives the Requester the expected stage and ruleSet sequence for the staged R4 Patient example."
+  DocumentReference/staged-patient:
+    description: "Approved syntax policy DocumentReference that gives the Requester the expected stage and ruleSet sequence for the staged R4 Patient example."
+  Provenance/staged-patient-signature:
+    description: "Detached RS256 JWS signature Provenance attesting the staged-patient policy DocumentReference."
+  Provenance/uc4-cloud-decision-support-policy-signature:
+    description: "Detached RS256 JWS signature Provenance attesting the UC-4 cloud decision support policy DocumentReference."
   Bundle/staged-r4-patient-result:
     description: "Final R4 Patient with task Provenance and Manager evidence for two validated stages."
   Bundle/bulk-r4-result:
+    name: "Bulk R4 Result Package (Bundle)"
     description: "R4 result Bundle containing a bulk JSON manifest, two NDJSON file descriptors, worker Provenance, and staged release Provenance."
   Parameters/bulk-r4-result:
+    name: "Bulk R4 Result Response (Parameters)"
     description: "Successful ITI-x4 response carrying the two-file cohort result package."
   Bundle/mixed-r4-result:
+    name: "Mixed R4 Result Package (Bundle)"
     description: "R4 result Bundle with a manifest List and Provenance covering a bundled Patient and a hosted Observation."
   Parameters/mixed-r4-result:
+    name: "Mixed R4 Result Response (Parameters)"
     description: "Successful result response carrying the mixed R4 result package inline."
 
 groups:
@@ -96,7 +100,7 @@ groups:
     description: "Informative artifacts for a FHIR-only job."
     resources:
       - Bundle/grouped-fhir-hosted-artifacts
-      - Contract/grouped-fhir-authorization-contract
+      - DocumentReference/grouped-fhir-authorization
       - Bundle/grouped-fhir-r5-output
       - Task/grouped-fhir-job-request
       - Task/grouped-fhir-task-patient-r4
@@ -108,12 +112,13 @@ groups:
   staged-async-examples:
     name: "Staged Asynchronous Patient Job Examples"
     resources:
-      - Contract/staged-patient
+      - DocumentReference/staged-patient
+      - Provenance/staged-patient-signature
       - Task/staged-async-job
-      - Contract/staged-async-preliminary-plan
+      - DocumentReference/staged-async-preliminary-plan
       - Task/staged-async-preliminary-task
       - Parameters/staged-async-preliminary-result
-      - Contract/staged-async-advanced-plan
+      - DocumentReference/staged-async-advanced-plan
       - Task/staged-async-advanced-task
       - Parameters/staged-async-advanced-result
       - Bundle/staged-r4-patient-result
@@ -128,7 +133,7 @@ groups:
     resources:
       - Bundle/standalone-export-input
       - Bundle/standalone-export-output
-      - Contract/standalone-export-policy
+      - DocumentReference/standalone-export-policy
       - Provenance/standalone-export-evidence
   draft-native-payload-indexes:
     name: "Draft DICOM and CDA Index Profiles and Examples"
@@ -178,7 +183,7 @@ pages:
       title: "3:PXX.6 Protected Lookup Tables"
       generation: markdown
     volume-3-contract-rules.md:
-      title: "Shared Contract Rules"
+      title: "Shared Signature and Disclosure Rules"
       generation: markdown
     odrl-content.md:
       title: "DIS ODRL Content Binding (Normative)"

@@ -44,7 +44,7 @@ Location values are exact. To cover several locations, author a rule for each lo
 
 Each obligation SHALL have a unique `uid`, an `action`, and one `target`. The target is an ODRL `AssetCollection` with `source` equal to `disdpv:personal-information`. Its `refinement` is an array of three constraints, one for each dimension. Each constraint uses `eq` and an explicit `{"@id":"…"}` right operand. All three constraints SHALL match. Reject unknown or duplicate operands, unsupported values, and additional target properties. See the [ODRL Information Model, §2.5.5](https://www.w3.org/TR/odrl-model/).
 
-The DPV–ODRL Policy and Execution Plan use the DIS FHIR R4 Contract carriers and signature rules. The [ODRL Agreement binding](odrl-content.html#odrl-authorization) governs authorization for the approved scope and recipient.
+The DPV–ODRL Policy and Execution Plan use the DIS FHIR R4 `DocumentReference` carriers and detached `Provenance` signature rules. The [ODRL Agreement binding](odrl-content.html#odrl-authorization) governs authorization for the approved scope and recipient.
 
 <div id="3pxx21-policy-library-resource-structure"> </div>
 <div id="3pxx11-policy-library-resource-structure"> </div>
@@ -53,19 +53,23 @@ The DPV–ODRL Policy and Execution Plan use the DIS FHIR R4 Contract carriers a
 <div id="3pxx21-policy-contract-resource-structure"> </div>
 <div id="markdown-toc-3pxx21-policy-contract-resource-structure"> </div>
 
-## 3:PXX.2.2 Policy Contract Resource Structure
+## 3:PXX.2.2 Policy DocumentReference Resource Structure
 
-A DIS policy is carried in a [profiled FHIR R4 Contract](StructureDefinition-DIS-Policy.html) for every payload version. [ITI-x1](volume-2.html#23x1-submit-de-identification-job-iti-x1) defines policy submission and admission. An authorization permission incorporates the approved policy revision by its exact `Contract.url|Contract.version`. The Manager verifies that the Set revision `uid` matches `Contract.identifier.value`. The full [ODRL Policy Set](odrl-content.html#de-identification-policy-set) is carried inline. The same policy revision can be approved by multiple Agreements.
+A DIS policy is carried in a [profiled FHIR R4 DocumentReference](StructureDefinition-DIS-Policy.html) for every payload version. [ITI-x1](volume-2.html#23x1-submit-de-identification-job-iti-x1) defines policy submission and admission. An authorization permission incorporates the approved policy revision by its exact `canonical|version` string matching [`extension[dis-canonical-version]`](StructureDefinition-dis-canonical-version.html). The Manager verifies that the Set revision `uid` matches `DocumentReference.masterIdentifier.value`. The full [ODRL Policy Set](odrl-content.html#de-identification-policy-set) is carried inline. The same policy revision can be approved by multiple Agreements.
 
-| Contract element | Cardinality | Description |
+| `DocumentReference` element | Cardinality | Description |
 |---|---|---|
-| `id`, `meta.versionId` | 1..1 each | Identify the exact resource revision in a version-specific FHIR reference. |
-| `url`, `version` | 1..1 each | Policy URL and business version. |
-| `identifier` | 1..1 | Set revision `uid`, with system `urn:ietf:rfc:3986`. |
-| `name`, `issued` | 1..1 each | Machine-readable name and issuance timestamp. |
-| `authority` | 1..1 | Organization responsible for issuing the policy. |
-| `status`, `applies` | 1..1 each | Policy lifecycle state and validity period. |
-| `rule.contentAttachment` | 1..1 | Base64-encoded UTF-8 JSON-LD with content type `application/ld+json`. |
+| `id` | 1..1 | Identifies the resource (logical ID or contained fragment ID). |
+| `meta.versionId` | 0..1 | Required for repository-hosted revisions referenced via `/DocumentReference/{id}/_history/{vid}`; omitted when carried inline in `Task.contained` per FHIR R4 `dom-4`. |
+| `masterIdentifier` | 1..1 | Set revision `uid`, with `system = urn:ietf:rfc:3986`. |
+| `extension[dis-canonical-version]` | 1..1 | Exact policy canonical URL and business version (`canonical\|version`). |
+| `status` | 1..1 | Policy document status (`current` for active policy revisions). |
+| `type` | 1..1 | Fixed to `dis-document-type#dis-policy`. |
+| `date`, `description` | 1..1 each | Issuance timestamp and human-readable policy name/summary. |
+| `author` | 1..1 | Organization responsible for issuing the policy (`identifier.system = urn:ietf:rfc:3986`). |
+| `context.period` | 1..1 | Policy validity period. |
+| `content.attachment` | 1..1 | Base64-encoded UTF-8 JSON-LD (`contentType = application/ld+json`, `url` omitted). |
+| `content.format` | 1..1 | Fixed to `dis-odrl-format#dis-policy`. |
 {: .grid}
 
 <div id="transformation-actions"> </div>
@@ -289,13 +293,13 @@ A de-identification policy is a reusable knowledge artifact. The same policy may
 
 <div id="approved-policy-access"> </div>
 
-DIS assumes that the De-Identification Requester can read the exact approved policy Contract and its rules. The Requester obtains access by implementation-defined means and SHALL declare the canonical URL and version approved for each set. The De-ID Manager SHALL verify that the approved canonical URL and version identify one immutable rules payload, including the linkage scope, rule parameters and stage order. A change to the approved rules requires a new Contract version and approval for the data request.
+DIS assumes that the De-Identification Requester can read the exact approved policy `DocumentReference` and its rules. The Requester obtains access by implementation-defined means and SHALL declare the canonical URL and version approved for each set. The De-ID Manager SHALL verify that the approved canonical URL and version identify one immutable rules payload, including the linkage scope, rule parameters and stage order. A change to the approved rules requires a new `DocumentReference` version and approval for the data request.
 
-The optional `policyContent` subextension determines how the De-ID Manager obtains the policy Contract:
+The optional `policyContent` and `policySignature` subextensions determine how the De-ID Manager obtains and authenticates the policy `DocumentReference`:
 
-**When `policyContent` is present (inline delivery):** The subextension SHALL reference a contained [DIS Policy Content Binary](StructureDefinition-DIS-PolicyContent.html) by its local fragment identifier. `Binary.data` SHALL carry the UTF-8 JSON serialization of the complete FHIR R4 Policy Contract with `Binary.contentType = application/fhir+json`. The Manager SHALL reject an unresolved reference or invalid carrier and SHALL verify the decoded Contract's canonical URL and version against the declaration.
+**When `policyContent` is present (inline delivery):** `policyContent` SHALL reference a contained [DIS Policy](StructureDefinition-DIS-Policy.html) `DocumentReference` directly in `Task.contained` by its local fragment identifier (avoiding double-Base64 wrapper encoding). When the deployment requires a detached signature on inline policies, `policySignature` SHALL reference a contained [DIS Detached Signature Provenance](StructureDefinition-DIS-SignatureProvenance.html) `Provenance` in `Task.contained` whose `target` references that contained `DocumentReference` fragment. The Manager SHALL reject an unresolved reference or invalid carrier, verify `extension[dis-canonical-version]` against the declared canonical URL and version, and verify `policySignature` under the [shared document signature rules](volume-3-contract-rules.html#document-signatures).
 
-**When `policyContent` is absent (Manager-resolved):** The Manager SHALL resolve the exact declared Policy Contract by implementation-defined trusted means and verify its canonical URL and version. Both delivery modes use the [shared Contract signature requirements](volume-3-contract-rules.html#contract-signatures).
+**When `policyContent` is absent (Manager-resolved):** The Manager SHALL resolve the exact declared Policy `DocumentReference` by implementation-defined trusted means and verify its `dis-canonical-version` extension. Both delivery modes use the [shared document signature rules](volume-3-contract-rules.html#document-signatures).
 
 <div id="3pxx232-policy-validation"> </div>
 <div id="3pxx132-policy-validation"> </div>
@@ -304,12 +308,12 @@ The optional `policyContent` subextension determines how the De-ID Manager obtai
 
 ### 3:PXX.2.5.2 Policy Validation
 
-The De-ID Manager SHALL perform the following validation on the resolved policy Contract.
+The De-ID Manager SHALL perform the following four-point validation on the resolved policy `DocumentReference`.
 
 1. **Authorization consistency** — verify that the canonical and version declared for each set in the job submission identify the policy bound by the selected permission in the [Data Request Authorization Agreement](volume-3-authorization.html#data-request-authorization).
-2. **Integrity** — confirm that the obtained Contract's canonical URL and version match the declaration and that its rules are the exact content bound to the approved version. Apply the [deployment signature requirements](volume-3-contract-rules.html#contract-signatures) and establish trust in the exact policy revision. Both modes require an unambiguous binding to the approved content, for example through an authoritative immutable version or an integrity value bound to the approval. Reject altered or ambiguous content even if its canonical URL and version match the declaration.
-3. **Schema** — verify the Contract conforms to the [DIS Policy profile](StructureDefinition-DIS-Policy.html) and the decoded policy rules conform to the [DIS ODRL Policy Set](odrl-content.html#de-identification-policy-set). Also verify unique ruleSet, rule, and stage IDs in their applicable scopes, resolve all stage references, and check that each ruleSet appears exactly once when stages are declared. Validate DPV target refinements, action applicability, and parameter values. During compilation, verify required coverage against the Category Mapping for each assigned release and manifest format.
-4. **Currency** — verify the current date falls within `Contract.applies` and that the policy has not been revoked. Revocation checking uses the deployment's implementation-defined policy trust and lifecycle mechanisms.
+2. **Integrity** — confirm that the obtained `DocumentReference`'s `dis-canonical-version` extension matches the declaration and that its rules are the exact content bound to the approved version. Apply the [deployment signature requirements](volume-3-contract-rules.html#document-signatures) (verifying `policySignature` when delivered inline, or deployment-required signatures in both delivery modes) and establish trust in the exact policy revision. Both modes require an unambiguous binding to the approved content, for example through a verified detached `Provenance` signature, an authoritative immutable version, or an integrity value bound to the approval. Reject altered or ambiguous content even if its canonical URL and version match the declaration.
+3. **Schema (Content conformance)** — verify the `DocumentReference` conforms to the [DIS Policy profile](StructureDefinition-DIS-Policy.html) and the decoded policy rules conform to the [DIS ODRL Policy Set](odrl-content.html#de-identification-policy-set). Also verify unique ruleSet, rule, and stage IDs in their applicable scopes, resolve all stage references, and check that each ruleSet appears exactly once when stages are declared. Validate DPV target refinements, action applicability, and parameter values. During compilation, verify required coverage against the Category Mapping for each assigned release and manifest format.
+4. **Currency** — verify the current date falls within `DocumentReference.context.period` and that the policy has not been revoked. Revocation checking uses the deployment's implementation-defined policy trust and lifecycle mechanisms.
 
 <div id="3pxx25-policy-lifecycle"> </div>
 <div id="3pxx15-policy-lifecycle"> </div>
@@ -320,4 +324,4 @@ The De-ID Manager SHALL perform the following validation on the resolved policy 
 
 DIS does not standardize policy lifecycle management (authoring, approval, distribution, revocation, versioning workflows). Implementations obtain policies through implementation-defined mechanisms, including local configuration, administrative provisioning, bilateral agreement, or integration with an external policy management system.
 
-The De-ID Manager SHALL admit an issued policy with `Contract.status = policy` only while `Contract.applies` covers the current time and the Manager can establish that the policy revision has not been revoked. An authorized, immutable policy version can be reused across jobs.
+The De-ID Manager SHALL admit an issued policy with `DocumentReference.status = current` only while `DocumentReference.context.period` covers the current time and the Manager can establish that the policy revision has not been revoked. An authorized, immutable policy version can be reused across jobs.

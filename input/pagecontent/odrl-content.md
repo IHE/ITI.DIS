@@ -1,4 +1,4 @@
-This page is the normative Volume 3 binding for the decoded DIS Agreement, Policy Set, and Execution Plan Set. The [Volume 3 overview](volume-3.html) links to the FHIR Contracts that carry them and to the applicable validation rules. See the [informative ODRL worked examples](examples-odrl.html).
+This page is the normative Volume 3 binding for the decoded DIS Agreement, Policy Set, and Execution Plan Set. The [Volume 3 overview](volume-3.html) links to the FHIR `DocumentReference` resources that carry them and to the applicable validation and detached signature rules. See the [informative ODRL worked examples](examples-odrl.html).
 
 ## Common JSON-LD requirements
 
@@ -13,7 +13,7 @@ The decoded attachment SHALL be one UTF-8 JSON object. Use exactly one `profile`
 | DPV–ODRL Execution Plan | `Set` | `disdpv:ExecutionPlan` | [DPV–ODRL context](schemas/dis-dpv-odrl-draft-1.jsonld) |
 {: .grid}
 
-Use the compact terms and value forms defined here. An artifact or rule `uid` SHALL be an absolute IRI and unique within its artifact. Unless a compact value is explicitly prescribed, IRI fields carry an absolute IRI without a compact prefix. A policy or plan's `uid` SHALL identify one immutable attachment revision and be bound to the carrier's `Contract.url` and `Contract.version`. Unless marked optional, listed properties are required. Arrays specified as nonempty SHALL contain at least one entry. A receiver SHALL reject duplicate JSON members, unknown properties or terms, unsupported values or conditions, unresolved required references, and inconsistent identifiers. Policy inheritance, ODRL conflict strategies, prohibitions, permission duties, and obligation consequences are outside these profiles.
+Use the compact terms and value forms defined here. An artifact or rule `uid` SHALL be an absolute IRI and unique within its artifact. Unless a compact value is explicitly prescribed, IRI fields carry an absolute IRI without a compact prefix — including HTTPS URIs, W3C Decentralized Identifiers (`did:`), or workload URIs (`spiffe:`) for participant organizations where used by the deployment. A policy or plan's `uid` SHALL identify one immutable attachment revision and be bound to the carrier `DocumentReference`'s [`dis-canonical-version`](StructureDefinition-dis-canonical-version.html) (`canonical|version`). Unless marked optional, listed properties are required. Arrays specified as nonempty SHALL contain at least one entry. A receiver SHALL reject duplicate JSON members, unknown properties or terms, unsupported values or conditions, unresolved required references, and inconsistent identifiers. Policy inheritance, ODRL conflict strategies, prohibitions, permission duties, and obligation consequences are outside these profiles.
 
 ## DIS ODRL vocabulary
 
@@ -31,13 +31,13 @@ The action and procedure definitions in [Volume 3](volume-3-policy.html#transfor
 
 ## Agreement for organizational data request authorization
 
-The Agreement contains an immutable `uid`, a `dis:approvedRequest` identifying the exact approved request revision as an `{"@id": "..."}` reference, and an optional `dis:sourcePermit` IRI reference when derived from a separate approval. It SHALL contain a nonempty `permission` array. Each permission has its own `uid`, one `assigner` IRI identifying the issuing organization, one `assignee` IRI identifying the authorized Requester organization, the action `dis:deIdentify`, and a `target` IRI identifying an immutable approved scope. All permissions SHALL name the same assigner and assignee.
+The Agreement contains an immutable `uid`, a `dis:approvedRequest` identifying the exact approved request revision as an `{"@id": "..."}` reference, and an optional `dis:sourcePermit` IRI reference when derived from a separate approval or upstream dataspace contract (such as a Dataspace Protocol `agreementId` IRI, which may also be correlated via `Task.input[authorization].valueReference.identifier`). It SHALL contain a nonempty `permission` array. Each permission has its own `uid`, one `assigner` IRI identifying the issuing organization, one `assignee` IRI identifying the authorized Requester organization, the action `dis:deIdentify`, and a `target` IRI identifying an immutable approved scope. Party IRIs (`assigner`, `assignee`, `recipient`) MAY use HTTPS URIs, W3C `did:` identifiers, or `spiffe:` URIs. All permissions SHALL name the same assigner and assignee.
 
 | `leftOperand` | Operator | `rightOperand` and evaluation |
 | --- | --- | --- |
 | `purpose` | `eq` | One IRI reference identifying the approved purpose. |
 | `dateTime` | `gteq` and `lt` | Exactly one of each operator with an `xsd:dateTime` value in UTC. Start is inclusive and end is exclusive. Start SHALL precede end. |
-| `dis:approvedPolicy` | `eq` | One string in `Contract.url\|Contract.version` form. |
+| `dis:approvedPolicy` | `eq` | One string in `canonical\|version` form matching the policy `DocumentReference`'s [`dis-canonical-version`](StructureDefinition-dis-canonical-version.html) extension. |
 | `dis:payloadBinding`, `dis:payloadVersion` | `eq` | One string for each operand, matching the applicable DIS payload binding and release. |
 | `recipient` | `eq` | One IRI reference identifying the organization entitled to receive results. All permissions selected for the same job identify the same organization under the [recipient eligibility rules](volume-3-authorization.html#job-result-recipient). |
 | `dis:resultDestination` | `eq` | Optional. One IRI reference identifying an authorized HTTPS service base. Every referenced result endpoint and redirect SHALL remain within that service boundary. See [bulk job result downloads](volume-3-fhir-delivery.html#bulk-result-download-authorization) for enforcement on the download path. |

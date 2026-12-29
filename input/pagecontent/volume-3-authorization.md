@@ -6,41 +6,40 @@ This section defines the organizational grant, how the De-ID Manager establishes
 
 <div id="data-request-authorization-contract"> </div>
 <div id="3pxx61-data-request-authorization-contract"> </div>
+<div id="3pxx11-data-request-authorization-contract"> </div>
 
-## 3:PXX.1.1 Data Request Authorization Contract
+## 3:PXX.1.1 Data Request Authorization DocumentReference
 
-The [DIS Data Request Authorization Contract](StructureDefinition-DIS-DataRequestAuthorizationContract.html) carries the organizational grant used by ITI-x1. The Requester SHALL supply an absolute HTTPS FHIR version-specific reference ending in `/Contract/{id}/_history/{vid}`. The Manager SHALL verify that the resolved Contract's `id` and `meta.versionId` match the reference, and that a trusted authority issued the embedded Agreement for the stated assigner. An amended Agreement SHALL have a new `uid` and a new version-specific reference. The same `uid` SHALL identify the same issued Agreement bytes. See the [decoded ODRL Agreement example](examples-odrl.html#decoded-authorization-example). Apply the [shared Contract signature rules](volume-3-contract-rules.html#contract-signatures).
+The [DIS Data Request Authorization](StructureDefinition-DIS-DataRequestAuthorization.html) `DocumentReference` carries the organizational grant used by ITI-x1. The Requester SHALL supply an absolute HTTPS FHIR version-specific reference ending in `/DocumentReference/{id}/_history/{vid}` in `Task.input[authorization].valueReference.reference`, and MAY include `valueReference.identifier` (`system = urn:ietf:rfc:3986`) carrying the Agreement `uid` or an opaque upstream dataspace `agreementId` for audit correlation. DIS does not model a full Dataspace Protocol `ContractAgreement`. The Manager SHALL verify that the resolved `DocumentReference`'s `id` and `meta.versionId` match the reference, and that a trusted authority issued the embedded Agreement for the stated assigner. An amended Agreement SHALL have a new `uid` and a new version-specific reference. The same `uid` SHALL identify the same issued Agreement bytes. See the [decoded ODRL Agreement example](examples-odrl.html#decoded-authorization-example). Apply the [shared document signature rules](volume-3-contract-rules.html#document-signatures) using a detached [DIS Detached Signature Provenance](StructureDefinition-DIS-SignatureProvenance.html) (`Provenance.signature` JWS).
 
-The Contract SHALL carry one `rule.contentAttachment` with `contentType` set to `application/ld+json` and the complete issued [DIS ODRL Agreement](odrl-content.html#odrl-authorization) in `data` as Base64-encoded UTF-8 JSON-LD. The attachment SHALL omit `url`. The Contract publisher SHALL protect the Contract, its narrative, and its search results under the authorization governing discovery of the embedded Agreement. See [FHIR R4 Contract.rule]({{site.data.fhir.path}}contract-definitions.html#Contract.rule).
+The `DocumentReference` SHALL carry one `content[0].attachment` with `contentType` set to `application/ld+json`, `content[0].format` set to `dis-odrl-format#data-request-authorization`, and the complete issued [DIS ODRL Agreement](odrl-content.html#odrl-authorization) in `data` as Base64-encoded UTF-8 JSON-LD. The attachment SHALL omit `url`. The embedded ODRL JSON-LD Agreement is the single source of truth; DIS does not mirror ODRL permissions, validity windows, or purposes into parallel FHIR structural fields. The publisher SHALL protect the `DocumentReference`, its narrative, and its search results under the authorization governing discovery of the embedded Agreement. See [FHIR R4 DocumentReference]({{site.data.fhir.path}}documentreference.html).
 
-The publisher SHALL derive the mirrored fields from the embedded Agreement revision and verify the following mappings before making the Contract available for submission, display or search.
+| `DocumentReference` element | Cardinality | Source and interpretation |
+| --- | --- | --- |
+| `id`, `meta.versionId` | 1..1 each | Identify the exact resource revision in a version-specific HTTPS FHIR reference (`/DocumentReference/{id}/_history/{vid}`). |
+| `masterIdentifier` | 1..1 | Agreement revision `uid`, with `system = urn:ietf:rfc:3986`. |
+| `identifier` | 0..* | Optional upstream correlation identifiers (`system = urn:ietf:rfc:3986`), such as an external dataspace `agreementId` or `dis:sourcePermit` IRI. |
+| `status` | 1..1 | Document lifecycle status (`current`, `superseded`, `entered-in-error`). Current grant effectiveness is still verified independently against a trusted status source. |
+| `type` | 1..1 | Fixed to `dis-document-type#data-request-authorization`. |
+| `author` | 1..1 | The common Agreement assigner as an Organization reference. Use the assigner IRI (for example, an HTTPS URI, W3C `did:`, or `spiffe:` IRI) in `Reference.identifier.value` with `system = urn:ietf:rfc:3986`. A literal Organization reference may also be supplied when it identifies the same organization. |
+| `description` | 1..1 | Human-readable title or summary supplied by the publisher. |
+| `date` | 0..1 | Issuance timestamp when supplied by the issuing authority. |
+| `content.attachment` | 1..1 | Inline Base64-encoded UTF-8 JSON-LD (`contentType = application/ld+json`, `url` omitted) containing the complete DIS ODRL Agreement. |
+| `content.format` | 1..1 | Fixed to `dis-odrl-format#data-request-authorization` from the [DIS ODRL Format CodeSystem](CodeSystem-dis-odrl-format.html). |
+| `relatesTo` | 0..* | Optional provenance linkage to superseded or replaced authorization revisions. |
+{: .grid}
 
-| Contract element | Source and interpretation |
-| --- | --- |
-| `identifier` | Agreement revision `uid`, with `system = urn:ietf:rfc:3986`. |
-| `title` | Display title supplied by the publisher. |
-| `authority` | The common Agreement assigner as an Organization reference. Use the assigner IRI in `Reference.identifier.value` with `system = urn:ietf:rfc:3986`. A literal Organization reference may also be supplied when it identifies the same organization. |
-| `issued` | Issuance timestamp when supplied by the issuing authority. |
-| `term.identifier` | One term per Agreement permission, keyed by the permission `uid` using `system = urn:ietf:rfc:3986`. |
-| [DIS Permission Validity](StructureDefinition-dis-permission-validity.html) on `term` | Exact `inclusiveStart` and `exclusiveEnd` from the permission. The extension preserves the Agreement's exclusive upper bound. FHIR R4 `Period.end` is inclusive. |
-| `term.offer.party` | One Organization reference with role `requester` for the assignee and one with role `result-recipient` for the authorized recipient. Use the same IRI identifier form as for `authority`. |
-| [DIS Approved Purpose](StructureDefinition-dis-approved-purpose.html) on `term` | Exact approved purpose IRI. |
-| [DIS Purpose Classification](StructureDefinition-dis-purpose-classification.html) on `term` | One Coding for each distinct ISO classification code when supplied in the permission. Copy the system, edition, and code. |
-| [DIS Approved Policy Version](StructureDefinition-dis-approved-policy-version.html) on `term` | Exact approved policy URL and version joined by a vertical bar. |
+The Manager SHALL verify that `DocumentReference.masterIdentifier.value` matches the embedded Agreement's `uid` and that `DocumentReference.author.identifier.value` matches the Agreement's assigner IRI. The Manager SHALL use the embedded ODRL Agreement to evaluate the job's authorization. The `DocumentReference` narrative or a client display MAY summarize the approved scope and conditions for authorized readers.
 
-The publisher SHALL verify that each Agreement permission has exactly one matching term and that each mirrored field agrees with that permission. The publisher SHALL correct a Contract that fails verification before making it available for use. The Manager SHALL verify that `Contract.identifier.value` matches the embedded Agreement's `uid`. The Contract narrative or a client display MAY summarize the approved scope and conditions for authorized readers.
+FHIR R4 defines [DocumentReference search parameters]({{site.data.fhir.path}}documentreference.html#search) including `identifier`, `author`, `date`, `type`, `format`, and `status`. If the server indexes the logical Organization identifier for `author`, declare the supported search behavior.
 
-The Manager SHALL use the embedded Agreement to evaluate the job's authorization. The Contract fields that mirror the Agreement support display and search.
-
-FHIR R4 defines [Contract search parameters]({{site.data.fhir.path}}contract.html#search) including `identifier`, `authority`, and `issued`. If the server indexes the logical Organization identifier for `authority`, declare the supported search behavior. Queries on mirrored permission terms, such as approved purpose or policy revision, require separately defined and advertised search parameters. A query that matches a combination of permission fields would need to correlate those fields within the same term.
-
-See the [UC-2 Contract example](Contract-grouped-fhir-authorization-contract.html), the [readable Agreement](examples-odrl.html#decoded-authorization-example), and the [Contract verification checks](testplan.html#authorization-contract-validation).
+See the [UC-2 Authorization example](DocumentReference-grouped-fhir-authorization.html), the [readable Agreement](examples-odrl.html#decoded-authorization-example), and the [authorization verification checks](testplan.html#authorization-contract-validation).
 
 <div id="grant-validation-and-scope"> </div>
 
 ## 3:PXX.1.2 Grant Validation and Approved Scope
 
-Before acceptance or synchronous processing the Manager SHALL establish that the grant is currently effective. The Manager SHALL use a trusted status source for the exact Agreement revision. The method for obtaining status is deployment-defined. The Manager SHALL establish current effectiveness independently of the historical Contract and its `status`. If status cannot be established, or if the grant is expired, revoked or superseded, the Manager SHALL deny the job. The Manager SHALL check current authorization again before releasing the result, evidence or download access, including on retries and asynchronous retrieval.
+Before acceptance or synchronous processing the Manager SHALL establish that the grant is currently effective. The Manager SHALL use a trusted status source for the exact Agreement revision. The method for obtaining status is deployment-defined. The Manager SHALL establish current effectiveness independently of the historical `DocumentReference` and its `status`. If status cannot be established, or if the grant is expired, revoked or superseded, the Manager SHALL deny the job. The Manager SHALL check current authorization again before releasing the result, evidence or download access, including on retries and asynchronous retrieval.
 
 For each payload set, the Manager SHALL validate the selected permission against the authenticated Requester or authorized delegate, the purpose of the submission, the declared binding and release, the selected policy canonical and version, and the approved data scope. The Manager SHALL establish coverage for the exact manifest and versions of its inputs, either by verifying the selection against authoritative scope criteria or by verifying trusted preparation evidence that binds the Agreement revision, permission, manifest and input versions. The methods of evaluating source-specific criteria and conveying preparation evidence depend on the deployment. The Manager SHALL deny processing if coverage cannot be established. The grant SHALL NOT be inferred from service credentials or from the selected transformation policy. An optional [purpose classification](odrl-content.html#purpose-classification) records the issuer’s ISO/TS 14265:2024 classification. The Manager SHALL evaluate the specific approved purpose IRI in the Agreement.
 

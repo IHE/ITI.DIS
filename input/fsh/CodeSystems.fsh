@@ -191,8 +191,23 @@ Description: "Document types for identified DIS operational artifacts."
 * ^status = #active
 * ^experimental = false
 * ^caseSensitive = true
-* #lookup-table "DIS reversible lookup table"
+* #data-request-authorization "DIS data request authorization"
+* #dis-policy "DIS de-identification policy"
 * #dis-execution-plan "DIS execution plan"
+* #lookup-table "DIS reversible lookup table"
+
+CodeSystem: DisODRLFormat
+Id: dis-odrl-format
+Title: "DIS ODRL Format Codes"
+Description: "Format codes identifying the DIS W3C ODRL 2.2 profile carried in a DocumentReference attachment."
+* ^url = "https://profiles.ihe.net/ITI/DIS/CodeSystem/dis-odrl-format"
+* ^status = #active
+* ^experimental = false
+* ^caseSensitive = true
+* ^content = #complete
+* #data-request-authorization "DIS ODRL Data Request Authorization Agreement"
+* #dis-policy "DIS DPV-ODRL De-Identification Policy Set"
+* #dis-execution-plan "DIS DPV-ODRL De-Identification Execution Plan Set"
 
 CodeSystem: DisLinkageScopeType
 Id: dis-linkage-scope-type

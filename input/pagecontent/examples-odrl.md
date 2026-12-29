@@ -1,4 +1,4 @@
-These informative examples show the decoded JSON-LD attachments and their relationship to FHIR Contracts and evidence. See the [normative ODRL binding](odrl-content.html).
+These informative examples show the decoded JSON-LD attachments and their relationship to FHIR `DocumentReference` resources and evidence. See the [normative ODRL binding](odrl-content.html).
 
 ## UC-2 mixed-release examples
 
@@ -8,7 +8,7 @@ These JSON-LD examples show the decoded attachments for the [mixed-release excha
 
 ### Data Request Authorization Agreement Example
 
-This Agreement is the decoded attachment in the [UC-2 Data Request Authorization Contract](Contract-grouped-fhir-authorization-contract.html). It includes both permissions selected by the [ITI-x1 de-identification job](Task-grouped-fhir-job-request.html). Both permissions classify the approved project to develop a healthcare algorithm under code `4.2` (health technology innovation).
+This Agreement is the decoded attachment in the [UC-2 Data Request Authorization](DocumentReference-grouped-fhir-authorization.html) `DocumentReference`. It includes both permissions selected by the [ITI-x1 de-identification job](Task-grouped-fhir-job-request.html). Both permissions classify the approved project to develop a healthcare algorithm under code `4.2` (health technology innovation).
 
 ```json
 {
@@ -157,7 +157,7 @@ This Agreement is the decoded attachment in the [UC-2 Data Request Authorization
 
 ### De-Identification Policy Set Example
 
-This Set is the decoded attachment in the `grouped-fhir-policy-patient-r4` Policy Contract. The `patient-r4` permission approves version `1.0` of that Contract. The policy targets the patient's structured `pd:Name` data for removal. The Manager compiles it to `Patient.name` using the [FHIR R4 DPV Category Mapping](volume-3-execution-plan.html#fhir-r4-dpv-mapping).
+This Set is the decoded attachment in the `grouped-fhir-policy-patient-r4` Policy `DocumentReference`. The `patient-r4` permission approves version `1.0` of that Policy `DocumentReference`. The policy targets the patient's structured `pd:Name` data for removal. The Manager compiles it to `Patient.name` using the [FHIR R4 DPV Category Mapping](volume-3-execution-plan.html#fhir-r4-dpv-mapping).
 
 ```json
 {
@@ -220,7 +220,7 @@ This Set is the decoded attachment in the `grouped-fhir-policy-patient-r4` Polic
 
 ### Execution Plan Set Example
 
-This Set is the decoded attachment in the `grouped-fhir-plan-patient-r4` Execution Plan Contract referenced by the [ITI-x3 de-identification task](Task-grouped-fhir-task-patient-r4.html). It binds the selector to the assigned manifest and links the compiled obligation to the source policy rule.
+This Set is the decoded attachment in the `grouped-fhir-plan-patient-r4` Execution Plan `DocumentReference` referenced by the [ITI-x3 de-identification task](Task-grouped-fhir-task-patient-r4.html). It binds the selector to the assigned manifest and links the compiled obligation to the source policy rule.
 
 ```json
 {
@@ -306,6 +306,6 @@ Both policies target the same synthetic R4 input scope. The Manager compiles bot
 | Keep care-provider names | [Agreement B](examples/dpv-odrl/keep-providers-agreement.json) | [Policy B](examples/dpv-odrl/keep-providers-policy.json) | [Plan B](examples/dpv-odrl/keep-providers-plan.json) | Keep the name on the Practitioner who is a member of the assigned care team. Remove the names on the Patient, their contact, and the other Practitioner. |
 {: .grid}
 
-The attachments are shown decoded. The [fixture and trace](examples/dpv-odrl/example-trace.json) show the assigned resource-list manifest, resources, approved scope, exact Contract references, and expected evidence linkage for both assignments. In the fixture, the patient and the care-provider Practitioner represent the same fictional person in two roles. Policy B preserves the name only on the Practitioner. The Manager checks the exact source policy reference in `Provenance.policy` when accepting the evidence.
+The attachments are shown decoded. The [fixture and trace](examples/dpv-odrl/example-trace.json) show the assigned resource-list manifest, resources, approved scope, exact `DocumentReference` references, and expected evidence linkage for both assignments. In the fixture, the patient and the care-provider Practitioner represent the same fictional person in two roles. Policy B preserves the name only on the Practitioner. The Manager checks the exact source policy reference in `Provenance.policy` when accepting the evidence.
 
 [Test Plan cases](testplan.html#dpv-odrl-policy-cases) exercise these outcomes and the admission and compilation failures.

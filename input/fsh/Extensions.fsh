@@ -2,7 +2,7 @@
 
 Extension: DisOutcomeStatusExt
 Id: dis-outcome-status
-Title: "DIS Outcome Status"
+Title: "DIS Outcome Status Extension"
 Description: "Overall outcome status of the de-identification task. Recorded in the evidence Provenance resource."
 * ^url = "https://profiles.ihe.net/ITI/DIS/StructureDefinition/dis-outcome-status"
 * ^status = #active
@@ -27,7 +27,7 @@ Description: "Identifier of the ruleSet that produced this evidence record."
 
 Extension: DisReversibilityExt
 Id: dis-reversibility
-Title: "DIS Reversibility"
+Title: "DIS Reversibility Extension"
 Description: "Reversibility state of the de-identification transformations applied in the task."
 * ^url = "https://profiles.ihe.net/ITI/DIS/StructureDefinition/dis-reversibility"
 * ^status = #active
@@ -40,7 +40,7 @@ Description: "Reversibility state of the de-identification transformations appli
 
 Extension: DisValidationStatusExt
 Id: dis-validation-status
-Title: "DIS Validation Status"
+Title: "DIS Validation Status Extension"
 Description: "Validation result for the de-identified output produced by the task."
 * ^url = "https://profiles.ihe.net/ITI/DIS/StructureDefinition/dis-validation-status"
 * ^status = #active

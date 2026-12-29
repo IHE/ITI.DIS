@@ -166,7 +166,7 @@ The receiver SHALL resolve the race between accepting cancellation and making th
 
 ### 2:3.x1.1 Scope
 
-The Submit De-Identification Job transaction is used by the De-Identification Requester to submit a de-identification job to the De-ID Manager (or Integrated De-ID Manager/De-Identifier). The submission declares the approved de-identification policy by canonical URL and version, presents evidence of the approved data request, and includes references to the processing targets. The Requester may optionally carry the Policy Contract directly. The de-identification policy is a reusable knowledge artifact that may be approved for multiple independent data requests. The De-ID Manager validates the submission, verifies that the presented policy matches the policy approved in the data request authorization, compiles the policy into a payload-specific execution plan, orchestrates task execution via ITI-x3 (or executes internally for the Integrated actor), and returns de-identified output and provenance evidence. The transaction supports both synchronous and asynchronous response modes.
+The Submit De-Identification Job transaction is used by the De-Identification Requester to submit a de-identification job to the De-ID Manager (or Integrated De-ID Manager/De-Identifier). The submission declares the approved de-identification policy by canonical URL and version, presents evidence of the approved data request, and includes references to the processing targets. The Requester may optionally carry the Policy `DocumentReference` (and optional detached `Provenance` signature) directly in `Task.contained`. The de-identification policy is a reusable knowledge artifact that may be approved for multiple independent data requests. The De-ID Manager validates the submission, verifies that the presented policy matches the policy approved in the data request authorization, compiles the policy into a payload-specific execution plan, orchestrates task execution via ITI-x3 (or executes internally for the Integrated actor), and returns de-identified output and provenance evidence. The transaction supports both synchronous and asynchronous response modes.
 
 See the informative example of [submitting a job with an inline R5 resource and hosted DICOM inputs](draft-native-payload-bindings.html#job-submission).
 
@@ -191,10 +191,11 @@ Table 2:3.x1.2-1 lists the actors and their roles in this transaction.
 - [HL7 FHIR R4 Operations]({{site.data.fhir.path}}operations.html) — FHIR operation framework
 - [HL7 FHIR R4 Asynchronous Request Pattern]({{site.data.fhir.path}}async.html) — async processing pattern (when DIS-ASYNC-JOB is supported)
 - [HL7 FHIR R4 Task]({{site.data.fhir.path}}task.html) — work-order request
+- [HL7 FHIR R4 DocumentReference]({{site.data.fhir.path}}documentreference.html) — data request authorization and policy carrier
 - [HL7 FHIR R4 Parameters]({{site.data.fhir.path}}parameters.html) — successful operation result envelope
 - [HL7 FHIR R4 OperationOutcome]({{site.data.fhir.path}}operationoutcome.html) — error reporting
-- [HL7 FHIR R4 Provenance]({{site.data.fhir.path}}provenance.html) — de-identification evidence
-- [RFC 7517](https://datatracker.ietf.org/doc/html/rfc7517) — JSON Web Key (JWK), for signing key representation (applicable to `policyContent`)
+- [HL7 FHIR R4 Provenance]({{site.data.fhir.path}}provenance.html) — cryptographic signature attestation and de-identification evidence
+- [RFC 7515](https://datatracker.ietf.org/doc/html/rfc7515) / [RFC 7517](https://datatracker.ietf.org/doc/html/rfc7517) — JSON Web Signature (JWS) and JSON Web Key (JWK), for detached signature verification (including inline `policyContent` / `policySignature`)
 
 ### 2:3.x1.4 Interactions and Messages
 
@@ -220,11 +221,11 @@ The request body SHALL be a FHIR R4 `Task` conforming to the [De-Identification 
 
 | Input code | Cardinality | Value | Description |
 |------------|-------------|-------|-------------|
-| `authorization` | 1..1 | `valueReference` | Absolute HTTPS version-specific reference to the [DIS Data Request Authorization Contract](volume-3-authorization.html#data-request-authorization) |
+| `authorization` | 1..1 | `valueReference` | Absolute HTTPS version-specific reference (`/DocumentReference/{id}/_history/{vid}`) to the [DIS Data Request Authorization](volume-3-authorization.html#data-request-authorization); MAY include `valueReference.identifier` (`urn:ietf:rfc:3986`) carrying the Agreement `uid` or opaque upstream dataspace `agreementId` for correlation |
 | `payload-set` | 1..* | `valueAttachment` with [DIS Payload Set Metadata](StructureDefinition-dis-payload-set.html) on the input | One manifest with the set's binding, version, permission IRI, requested purpose IRI, approved policy and any permitted supplied lookup reference |
 {: .grid}
 
-Each set SHALL have a unique `setId`, a `permission` IRI equal to the applicable Agreement permission's `uid`, a `purpose` IRI, and the approved policy as a versioned canonical (`Contract.url|Contract.version`). The optional `policyContent` extension references a contained Policy Content Binary. The Manager derives the job's reversibility mode from the common mode declared by the approved policies and obtains each set's linkage scope from its policy.
+Each set SHALL have a unique `setId`, a `permission` IRI equal to the applicable Agreement permission's `uid`, a `purpose` IRI, and the approved policy as a versioned canonical (`canonical|version`, matching `DocumentReference.masterIdentifier.value` and the [`dis-canonical-version`](StructureDefinition-dis-canonical-version.html) extension). The optional `policyContent` extension references a contained [DIS Policy](StructureDefinition-DIS-Policy.html) `DocumentReference`, and the optional `policySignature` extension references a contained [DIS Signature Provenance](StructureDefinition-DIS-SignatureProvenance.html) `Provenance` attesting that contained policy. The Manager derives the job's reversibility mode from the common mode declared by the approved policies and obtains each set's linkage scope from its policy.
 
 To request asynchronous job processing when both actors support DIS-ASYNC-JOB, the Requester SHALL include the `Prefer: respond-async` request header per the HL7 FHIR R4 Asynchronous Request Pattern.
 
@@ -236,19 +237,20 @@ To request asynchronous job processing when both actors support DIS-ASYNC-JOB, t
 
 The De-ID Manager (or Integrated De-ID Manager/De-Identifier) SHALL apply the [shared identifier and retry rules](#submission-retries). The following actions apply to a new submission.
 
-The Manager SHALL resolve and validate the exact Contract version and its embedded ODRL Agreement under [Data Request Authorization](volume-3-authorization.html#data-request-authorization). It SHALL evaluate the permission identified by each set and compare the requested purpose and policy with the exact values approved by that permission. The Manager SHALL return HTTP 400 for a missing or malformed authorization reference, Contract, Agreement or permission, including an Agreement identifier mismatch or an unsupported expression. It SHALL return HTTP 403 for an authenticated Requester if it cannot retrieve and verify the exact referenced Contract revision or establish that the grant is trusted, currently effective and covers the job. The Manager SHALL return an OperationOutcome and SHALL NOT accept the job, dispatch a task, or return results.
+The Manager SHALL resolve and validate the exact `DocumentReference` version and its embedded ODRL Agreement under [Data Request Authorization](volume-3-authorization.html#data-request-authorization). It SHALL evaluate the permission identified by each set and compare the requested `purpose`, `policy`, `payloadBinding`, and `payloadVersion` with the exact values approved by that permission. The Manager SHALL return HTTP 400 for a missing or malformed authorization reference, `DocumentReference`, Agreement or permission, including an Agreement identifier mismatch or an unsupported expression. It SHALL return HTTP 403 for an authenticated Requester if it cannot retrieve and verify the exact referenced `DocumentReference` revision or establish that the grant is trusted, currently effective and covers the job. The Manager SHALL return an OperationOutcome and SHALL NOT accept the job, dispatch a task, or return results.
 
 Before accepting an asynchronous job or beginning synchronous processing, the Manager SHALL apply the [result recipient admission checks](volume-3-authorization.html#job-result-recipient).
 
-The Manager SHALL obtain the Policy Contract through [inline delivery or Manager resolution](volume-3-policy.html#3pxx14-policy-delivery-and-validation). Before acceptance or synchronous execution, the Manager SHALL apply the [deployment signature requirements](volume-3-contract-rules.html#contract-signatures) to the authorization and policy Contracts.
+The Manager SHALL obtain the Policy `DocumentReference` through [inline delivery or Manager resolution](volume-3-policy.html#3pxx14-policy-delivery-and-validation). Before acceptance or synchronous execution, the Manager SHALL apply the [deployment signature requirements](volume-3-contract-rules.html#document-signatures) to the authorization and policy `DocumentReference` artifacts and their detached `Provenance` signatures.
 
-The Manager SHALL perform three-point policy content validation:
+The Manager SHALL perform four-point policy validation for every payload set:
 
-1. **Structure** — verify the Contract and decoded ODRL Set against the applicable DIS profiles.
-2. **Currency** — verify that the policy has not expired or been revoked.
-3. **Integrity** — verify that the obtained rules are the exact content bound to the approved version under the [policy validation rules](volume-3-policy.html#3pxx132-policy-validation). Verify each required Contract signature under the same deployment rules for both delivery modes.
+1. **Authorization consistency** — verify that the declared policy canonical URL and version match the exact policy approved in the evaluated Data Request Authorization permission.
+2. **Structure (Content conformance)** — verify the `DocumentReference` and decoded ODRL Set against the applicable DIS profiles.
+3. **Currency** — verify that the policy has not expired or been revoked.
+4. **Integrity** — verify that the obtained rules are the exact content bound to the approved version under the [policy validation rules](volume-3-policy.html#3pxx132-policy-validation). Verify any required detached `Provenance` signature (`policySignature` for inline delivery, or deployment-required signatures in both delivery modes) under the same deployment rules.
 
-If any point of the three-point policy content validation fails, the Manager SHALL reject the job with an OperationOutcome describing the failure point.
+If any point of the four-point policy validation fails, the Manager SHALL reject the job with an OperationOutcome describing the failure point.
 
 The Manager SHALL verify that all approved policies declare the same reversibility mode before accepting an asynchronous job or beginning synchronous execution. If the modes differ, the Manager SHALL reject the job with an OperationOutcome before dispatching any tasks.
 
@@ -304,7 +306,7 @@ The De-ID Manager (or Integrated De-ID Manager/De-Identifier) returns one of the
 
 <a name="job-result-release"> </a>
 
-The Manager SHALL return one `payloadResult` per submitted `setId`, with the corresponding binding, version, and result package containing the manifest and evidence. Before making a result available, the Manager SHALL verify that all sets have completed and passed validation and that the actual caller is entitled to receive the complete result under the [current grant and recipient checks](volume-3-authorization.html#job-result-recipient). This requirement applies to the result response and to any manifest or result service the response references. The Manager SHALL apply the [deployment rules for supporting Contract disclosure](volume-3-contract-rules.html#contract-signatures) to the job result. A failed set fails the job without recipient-facing results from any set. For a distributed result set that uses multiple stages, the Manager SHALL include [staged release evidence](volume-3-evidence.html#staged-release-evidence) in the set's result package.
+The Manager SHALL return one `payloadResult` per submitted `setId`, with the corresponding binding, version, and result package containing the manifest and evidence. Before making a result available, the Manager SHALL verify that all sets have completed and passed validation and that the actual caller is entitled to receive the complete result under the [current grant and recipient checks](volume-3-authorization.html#job-result-recipient). This requirement applies to the result response and to any manifest or result service the response references. The Manager SHALL apply the [deployment rules for supporting document disclosure](volume-3-contract-rules.html#document-signatures) to the job result. A failed set fails the job without recipient-facing results from any set. For a distributed result set that uses multiple stages, the Manager SHALL include [staged release evidence](volume-3-evidence.html#staged-release-evidence) in the set's result package.
 
 **202 Accepted — Asynchronous accepted (DIS-ASYNC-JOB).** The response body is empty. The `Content-Location` response header contains the polling URL for use with ITI-x4.
 
@@ -342,7 +344,7 @@ See [DIS Security Considerations](volume-1.html#security-considerations).
 
 #### 2:3.x1.6.1 Security Audit Considerations
 
-The De-Identification Requester and the De-ID Manager (or Integrated De-ID Manager/De-Identifier) SHALL record an audit event for each ITI-x1 transaction. The audit event SHALL identify the Requester, the Manager, the policy identifier, the processing target(s), and the job outcome (success, rejection, or failure). Implementations SHOULD use [IHE Basic Audit Log Patterns (BALP)](https://profiles.ihe.net/ITI/BALP/) for structured audit event representation. Assign an opaque correlation identifier at submission so that accepted and rejected requests can both be audited. Use that identifier or a protected audit linkage to correlate later task evidence through the [Manager's assignment association](#assignment-correlation). Audit entries SHALL exclude signed URLs, confidential salts, and lookup content.
+The De-Identification Requester and the De-ID Manager (or Integrated De-ID Manager/De-Identifier) SHALL record an audit event for each ITI-x1 transaction. The audit event SHALL identify the Requester, the Manager, the policy identifier, the processing target(s), and the job outcome (success, rejection, or failure). Implementations SHOULD use [IHE Basic Audit Log Patterns (BALP)](https://profiles.ihe.net/ITI/BALP/) for structured audit event representation. Where the job correlates to an external dataspace transfer, implementations SHOULD also record the upstream `agreementId` (such as from `Task.input[authorization].valueReference.identifier` or `dis:sourcePermit`) and associated transfer identifier in `AuditEvent.entity`. Assign an opaque correlation identifier at submission so that accepted and rejected requests can both be audited. Use that identifier or a protected audit linkage to correlate later task evidence through the [Manager's assignment association](#assignment-correlation). Audit entries SHALL exclude signed URLs, confidential salts, and lookup content.
 
 <a name="23x3-submit-de-identification-task-iti-x3"> </a>
 
@@ -374,8 +376,8 @@ Table 2:3.x3.2-1 lists the actors and their roles in this transaction.
 - [HL7 FHIR R4 Operations]({{site.data.fhir.path}}operations.html) — FHIR operation framework
 - [HL7 FHIR R4 Task]({{site.data.fhir.path}}task.html) — work-order request
 - [HL7 FHIR R4 Parameters]({{site.data.fhir.path}}parameters.html) — successful operation result envelope
-- [HL7 FHIR R4 Contract]({{site.data.fhir.path}}contract.html) — execution plan carrier
-- [HL7 FHIR R4 Provenance]({{site.data.fhir.path}}provenance.html) — de-identification evidence
+- [HL7 FHIR R4 DocumentReference]({{site.data.fhir.path}}documentreference.html) — execution plan carrier
+- [HL7 FHIR R4 Provenance]({{site.data.fhir.path}}provenance.html) — cryptographic signature attestation and de-identification evidence
 - [HL7 FHIR R4 OperationOutcome]({{site.data.fhir.path}}operationoutcome.html) — error reporting
 
 ### 2:3.x3.4 Interactions and Messages
@@ -403,7 +405,7 @@ The request body SHALL be a FHIR R4 `Task` conforming to the [De-Identification 
 | Input code | Cardinality | Value | Description |
 |------------|-------------|-------|-------------|
 | `payload-set` | 1..1 | `valueAttachment` with [DIS Payload Set Metadata](StructureDefinition-dis-payload-set.html) on the input | [Verified manifest](volume-3-payload-bindings.html#assigned-input-verification) for the assigned set or subset |
-| `execution-plan` | 1..1 | `valueReference` | [DIS Execution Plan Contract](StructureDefinition-DIS-ExecutionPlan.html) for this ruleSet, including the [source policy identity](volume-3-execution-plan.html#execution-plan-source-policy) |
+| `execution-plan` | 1..1 | `valueReference` | Version-specific reference (`/DocumentReference/{id}/_history/{vid}`) to the [DIS Execution Plan](StructureDefinition-DIS-ExecutionPlan.html) `DocumentReference` for this ruleSet, including the [source policy identity](volume-3-execution-plan.html#execution-plan-source-policy) |
 | `rule-set-id` | 1..1 | `valueString` | RuleSet from the source policy that this assignment executes |
 | `stage-id` | 0..1 | `valueString` | Required when the source policy declares staged execution |
 | `lookup-table` | 0..1 | `valueReference` | Protected lookup table restricted to the assignment |
@@ -438,7 +440,7 @@ The De-Identifier SHALL apply the [shared identifier and retry rules](#submissio
 
 Upon receipt of a Submit De-Identification Task Request, the De-Identifier SHALL perform the following actions.
 
-Before accepting an asynchronous task or beginning synchronous processing, the De-Identifier SHALL resolve the Execution Plan Contract, validate the decoded ODRL Set under the [execution plan binding](volume-3-execution-plan.html#3pxx212-execution-plan-json-structure-and-rule-evaluation), and compare its rule-set ID, stage ID, set ID, payload binding and payload version with the task. It SHALL verify that the resolved plan matches the referenced resource revision, that its identifier matches the Set revision `uid`, and that it identifies the authenticated Manager and the assigned De-Identifier. It SHALL apply the [deployment signature requirements](volume-3-contract-rules.html#contract-signatures) to the Execution Plan Contract. It SHALL verify that the plan's source IRI binds to the submitted manifest under the [assigned input verification rules](volume-3-payload-bindings.html#assigned-input-verification). It SHALL return HTTP 400 and an R4 OperationOutcome for an invalid or inconsistent plan, including a manifest identity mismatch. For `encrypt`, it SHALL validate the pinned configuration, namespace and locally authorized key version before accepting the task. Unavailable configuration support or key material produces HTTP 422 and an R4 OperationOutcome for an otherwise valid and authorized submission.
+Before accepting an asynchronous task or beginning synchronous processing, the De-Identifier SHALL resolve the Execution Plan `DocumentReference`, validate the decoded ODRL Set under the [execution plan binding](volume-3-execution-plan.html#3pxx212-execution-plan-json-structure-and-rule-evaluation), and compare its rule-set ID, stage ID, set ID, payload binding and payload version with the task. It SHALL verify that the resolved plan matches the referenced resource revision, that its `masterIdentifier` matches the Set revision `uid`, and that it identifies the authenticated Manager and the assigned De-Identifier. It SHALL apply the [deployment signature requirements](volume-3-contract-rules.html#document-signatures) to the Execution Plan `DocumentReference` and any associated detached `Provenance` signature. It SHALL verify that the plan's source IRI binds to the submitted manifest under the [assigned input verification rules](volume-3-payload-bindings.html#assigned-input-verification). It SHALL return HTTP 400 and an R4 OperationOutcome for an invalid or inconsistent plan, including a manifest identity mismatch. For `encrypt`, it SHALL validate the pinned configuration, namespace and locally authorized key version before accepting the task. Unavailable configuration support or key material produces HTTP 422 and an R4 OperationOutcome for an otherwise valid and authorized submission.
 
 For a DPV–ODRL execution plan, the De-Identifier SHALL verify that the [pinned mapping revision](volume-3-execution-plan.html#compilation-and-evidence) is recognized and applies to the assigned payload binding and release before processing.
 

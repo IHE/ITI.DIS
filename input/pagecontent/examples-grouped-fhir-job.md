@@ -10,11 +10,11 @@ The cohort job has two payload sets. One contains **R4 clinical records and labo
 
 Send the [ITI-x1 request](Task-grouped-fhir-job-request.html) to `POST /fhir/$submit-dis-job` with `Content-Type: application/fhir+json` and `Prefer: respond-async`. Its one version-specific authorization reference identifies the ODRL Agreement covering both sets. Each payload set carries the matching permission IRI and requested purpose. See the [decoded ODRL Agreement](examples-odrl.html#decoded-authorization-example). Both permissions classify the approved project under ISO/TS 14265:2024 code `4.2`. The job continues to identify the project by its specific purpose IRI. The [hosted artifact collection](Bundle-grouped-fhir-hosted-artifacts.html) shows the permit, R4 manifests for both releases and the R4 clinical resources at their example locations. The Requester sends the R4 `Task` directly as the ITI-x1 request body.
 
-The [UC-2 Data Request Authorization Contract](Contract-grouped-fhir-authorization-contract.html) carries the complete Agreement in its inline rule attachment. The de-identification job references this exact Contract version and selects one permission for each payload set. Each term shows its own approved policy version.
+The [UC-2 Data Request Authorization](DocumentReference-grouped-fhir-authorization.html) `DocumentReference` carries the complete Agreement in its inline attachment. The de-identification job references this exact `DocumentReference` version and selects one permission for each payload set. Each permission in the embedded ODRL Agreement binds its own approved policy version.
 
 ### Payload Sets and Approved Policies
 
-Each payload-set input in the job submission names the versioned policy approved for that set. The hosted artifact collection includes both Policy Contracts and their Execution Plan Contracts. Both use DPV–ODRL and irreversible processing. See the [decoded Policy Set for the R4 clinical set](examples-odrl.html#decoded-policy-example).
+Each payload-set input in the job submission names the versioned policy approved for that set. The hosted artifact collection includes both Policy `DocumentReference` resources and their Execution Plan `DocumentReference` resources. Both use DPV–ODRL and irreversible processing. See the [decoded Policy Set for the R4 clinical set](examples-odrl.html#decoded-policy-example).
 
 | Set | Manifest and payload | Approved policy |
 |-----|----------------------|-----------------|
