@@ -135,6 +135,13 @@ groups:
       - Bundle/standalone-export-output
       - DocumentReference/standalone-export-policy
       - Provenance/standalone-export-evidence
+  balp-audit-examples:
+    name: "BALP-Aligned AuditEvent Examples"
+    description: "Structured FHIR R4 AuditEvent examples for DIS job (ITI-x1, ITI-x4) and task (ITI-x3) transactions, including dataspace agreementId and transfer correlation."
+    resources:
+      - AuditEvent/dis-audit-uc1-iti-x1-manager
+      - AuditEvent/dis-audit-uc1-iti-x4-requester
+      - AuditEvent/dis-audit-uc2-iti-x3-deidentifier
   draft-native-payload-indexes:
     name: "Draft DICOM and CDA Index Profiles and Examples"
     description: "Proposed binding artifacts for review. Conformance to this supplement uses DIS-FHIR-Payload."
