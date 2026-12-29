@@ -44,10 +44,6 @@ parameters:  # see https://confluence.hl7.org/display/FHIR/Implementation+Guide+
   path-resource:
     - input/resources
     - fsh-generated/resources
-  path-pages:
-    - input/pagecontent
-    - input/intro-notes
-    - fsh-generated/includes
   show-inherited-invariants: 'false'
   usage-stats-opt-out: 'false'
   logging: progress
@@ -86,12 +82,16 @@ resources:
   Bundle/staged-r4-patient-result:
     description: "Final R4 Patient with task Provenance and Manager evidence for two validated stages."
   Bundle/bulk-r4-result:
+    name: "Bulk R4 Result Package (Bundle)"
     description: "R4 result Bundle containing a bulk JSON manifest, two NDJSON file descriptors, worker Provenance, and staged release Provenance."
   Parameters/bulk-r4-result:
+    name: "Bulk R4 Result Response (Parameters)"
     description: "Successful ITI-x4 response carrying the two-file cohort result package."
   Bundle/mixed-r4-result:
+    name: "Mixed R4 Result Package (Bundle)"
     description: "R4 result Bundle with a manifest List and Provenance covering a bundled Patient and a hosted Observation."
   Parameters/mixed-r4-result:
+    name: "Mixed R4 Result Response (Parameters)"
     description: "Successful result response carrying the mixed R4 result package inline."
 
 groups:
